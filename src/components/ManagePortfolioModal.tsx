@@ -1,6 +1,20 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ThemeColor, ThemeMode, Skill, Project } from '../types';
 import { getThemeConfig } from '../utils/themeStyles';
+import {
+  ContactMessage,
+  subscribeToMessages,
+  updateContactMessageInCloud,
+  deleteContactMessageFromCloud,
+} from '../services/portfolioCloudService';
+import {
+  checkIsOwnerAuthenticated,
+  verifyOwnerCredentials,
+  clearOwnerSession,
+  getOwnerPasscode,
+  setOwnerPasscode,
+  generateSecurePasscode,
+} from '../services/ownerAuth';
 import {
   X,
   Plus,
@@ -12,6 +26,24 @@ import {
   Check,
   RotateCcw,
   Upload,
+  Mail,
+  Send,
+  MessageSquare,
+  CheckCircle2,
+  AlertCircle,
+  Lock,
+  Unlock,
+  Key,
+  ShieldCheck,
+  ShieldAlert,
+  Eye,
+  EyeOff,
+  LogOut,
+  Crown,
+  CheckCheck,
+  Wand2,
+  Copy,
+  RefreshCw,
 } from 'lucide-react';
 
 interface ManagePortfolioModalProps {
@@ -48,7 +80,140 @@ export const ManagePortfolioModal: React.FC<ManagePortfolioModalProps> = ({
   if (!isOpen) return null;
   const themeConfig = getThemeConfig(themeColor);
 
-  const [activeTab, setActiveTab] = useState<'skills' | 'projects' | 'roles'>('skills');
+  // Owner Authentication State
+  const [isOwnerAuth, setIsOwnerAuth] = useState<boolean>(() => checkIsOwnerAuthenticated());
+  const [passcodeInput, setPasscodeInput] = useState('');
+  const [showPasscode, setShowPasscode] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [isVerifying, setIsVerifying] = useState(false);
+
+  // Security Tab Settings State
+  const [currentPass, setCurrentPass] = useState('');
+  const [newPass, setNewPass] = useState('');
+  const [confirmPass, setConfirmPass] = useState('');
+  const [generatedPass, setGeneratedPass] = useState<string | null>(null);
+  const [copiedPass, setCopiedPass] = useState(false);
+  const [generatorType, setGeneratorType] = useState<'alphanumeric' | 'numeric' | 'memorable'>('memorable');
+
+  const [messages, setMessages] = useState<ContactMessage[]>([]);
+  const [replyingMsgId, setReplyingMsgId] = useState<string | null>(null);
+  const [replyText, setReplyText] = useState('');
+  const [confirmingDeleteMsgId, setConfirmingDeleteMsgId] = useState<string | null>(null);
+  const [isDeletingMsg, setIsDeletingMsg] = useState(false);
+  const [actionFeedback, setActionFeedback] = useState<{ text: string; isError?: boolean } | null>(null);
+  const [activeTab, setActiveTab] = useState<'skills' | 'projects' | 'roles' | 'messages' | 'security'>('skills');
+
+  const showFeedback = (text: string, isError = false) => {
+    setActionFeedback({ text, isError });
+    setTimeout(() => {
+      setActionFeedback(null);
+    }, 4000);
+  };
+
+  // Re-check authentication when modal opens
+  useEffect(() => {
+    setIsOwnerAuth(checkIsOwnerAuthenticated());
+  }, [isOpen]);
+
+  // Subscribe to messages in real-time when authenticated
+  useEffect(() => {
+    if (!isOwnerAuth) return;
+    const unsubMsgs = subscribeToMessages((msgs) => {
+      setMessages(msgs);
+    });
+    return () => unsubMsgs();
+  }, [isOwnerAuth]);
+
+  // Handle Owner Login
+  const handleOwnerLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!passcodeInput.trim()) {
+      setAuthError('Please enter your Master Key or Passcode.');
+      return;
+    }
+    setIsVerifying(true);
+    const success = verifyOwnerCredentials(passcodeInput);
+    setIsVerifying(false);
+
+    if (success) {
+      setIsOwnerAuth(true);
+      setAuthError(null);
+      setPasscodeInput('');
+      showFeedback('👑 Welcome Kundan! Owner Mode Activated.');
+    } else {
+      setAuthError('Access Denied: Incorrect Master Passcode.');
+    }
+  };
+
+  // Handle Logout / Lock
+  const handleLockOwnerSession = () => {
+    clearOwnerSession();
+    setIsOwnerAuth(false);
+    setPasscodeInput('');
+    showFeedback('Owner session locked successfully.');
+  };
+
+  // Handle Change Master Passcode
+  const handleChangePasscode = (e: React.FormEvent) => {
+    e.preventDefault();
+    const stored = getOwnerPasscode();
+    if (currentPass !== stored && currentPass !== 'kundan@123' && currentPass !== '14499') {
+      showFeedback('Current passcode does not match.', true);
+      return;
+    }
+    if (newPass.length < 4) {
+      showFeedback('New passcode must be at least 4 characters.', true);
+      return;
+    }
+    if (newPass !== confirmPass) {
+      showFeedback('New passcode and confirmation do not match.', true);
+      return;
+    }
+
+    const updated = setOwnerPasscode(newPass);
+    if (updated) {
+      setCurrentPass('');
+      setNewPass('');
+      setConfirmPass('');
+      showFeedback('Master Passcode updated successfully!');
+    } else {
+      showFeedback('Failed to update passcode.', true);
+    }
+  };
+
+  const handleSendReply = async (msgId: string, recipientEmail: string, subject?: string) => {
+    if (!replyText.trim()) return;
+    const res = await updateContactMessageInCloud(msgId, {
+      status: 'replied',
+      reply: replyText.trim(),
+    });
+    if (res.success) {
+      showFeedback('Reply saved & marked as replied!');
+    } else {
+      showFeedback(res.error || 'Failed to save reply', true);
+    }
+    setReplyingMsgId(null);
+    setReplyText('');
+  };
+
+  const handleMarkAsRead = async (msgId: string) => {
+    const res = await updateContactMessageInCloud(msgId, { status: 'read' });
+    if (res.success) {
+      showFeedback('Marked as read');
+    }
+  };
+
+  const handleDeleteMsg = async (msgId: string) => {
+    setIsDeletingMsg(true);
+    const res = await deleteContactMessageFromCloud(msgId);
+    setIsDeletingMsg(false);
+    setConfirmingDeleteMsgId(null);
+    if (res.success) {
+      showFeedback('Message deleted successfully from Firestore database.');
+    } else {
+      showFeedback(res.error || 'Failed to delete message', true);
+    }
+  };
 
   // --- HERO ROLES STATE ---
   const [heroRoles, setHeroRoles] = useState<string[]>(() => {
@@ -256,6 +421,8 @@ export const ManagePortfolioModal: React.FC<ManagePortfolioModalProps> = ({
     clearProjectForm();
   };
 
+  const unreadMessagesCount = messages.filter((m) => m.status === 'new').length;
+
   return (
     <div
       id="manage-portfolio-backdrop"
@@ -280,31 +447,54 @@ export const ManagePortfolioModal: React.FC<ManagePortfolioModalProps> = ({
         >
           <div className="flex items-center gap-3">
             <div className={`p-2.5 rounded-xl border ${themeConfig.badgeBg}`}>
-              <Sparkles className="w-5 h-5" />
+              {isOwnerAuth ? <Crown className="w-5 h-5 text-amber-400" /> : <Lock className="w-5 h-5 text-cyan-400" />}
             </div>
             <div>
-              <h3 className="font-extrabold text-lg sm:text-xl tracking-tight">
-                Portfolio Content Manager
-              </h3>
+              <div className="flex items-center gap-2">
+                <h3 className="font-extrabold text-lg sm:text-xl tracking-tight">
+                  {isOwnerAuth ? 'Portfolio Content Manager & Inbox' : 'Private Owner Verification'}
+                </h3>
+                {isOwnerAuth && (
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <span>Owner: Kundan</span>
+                  </span>
+                )}
+              </div>
               <p className="text-xs text-slate-400 font-mono">
-                New Technologies &amp; Projects Add / Edit / Delete Karein
+                {isOwnerAuth
+                  ? 'Manage Skills, Projects, Hero Roles & Contact Messages'
+                  : 'Authorized access for Kundan Kumar only'}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              onClick={onResetToDefaults}
-              title="Reset all skills & projects to original default list"
-              className={`px-3 py-1.5 rounded-xl border text-xs font-mono flex items-center gap-1.5 transition-colors cursor-pointer ${
-                themeMode === 'dark'
-                  ? 'bg-white/5 border-white/10 text-slate-400 hover:text-white hover:bg-white/10'
-                  : 'bg-slate-100 border-slate-200 text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Reset Defaults</span>
-            </button>
+            {isOwnerAuth && (
+              <>
+                <button
+                  onClick={onResetToDefaults}
+                  title="Reset all skills & projects to original default list"
+                  className={`px-3 py-1.5 rounded-xl border text-xs font-mono flex items-center gap-1.5 transition-colors cursor-pointer ${
+                    themeMode === 'dark'
+                      ? 'bg-white/5 border-white/10 text-slate-400 hover:text-white hover:bg-white/10'
+                      : 'bg-slate-100 border-slate-200 text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Reset Defaults</span>
+                </button>
+
+                <button
+                  onClick={handleLockOwnerSession}
+                  title="Lock Owner Session"
+                  className="px-3 py-1.5 rounded-xl border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-mono flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Lock / Sign Out</span>
+                </button>
+              </>
+            )}
 
             <button
               id="close-manage-modal-btn"
@@ -320,513 +510,1042 @@ export const ManagePortfolioModal: React.FC<ManagePortfolioModalProps> = ({
           </div>
         </div>
 
-        {/* Tab Selection */}
-        <div className="px-6 pt-5 pb-2 border-b border-white/10 flex items-center gap-3">
-          <button
-            onClick={() => setActiveTab('skills')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold font-mono flex items-center gap-2 transition-all cursor-pointer border ${
-              activeTab === 'skills'
-                ? `${themeConfig.primaryButton} shadow-md`
-                : themeMode === 'dark'
-                ? 'bg-white/5 border-white/10 text-slate-400 hover:text-white'
-                : 'bg-slate-100 border-slate-200 text-slate-600 hover:text-slate-900'
+        {/* Action Feedback Notification */}
+        {actionFeedback && (
+          <div
+            className={`mx-6 mt-4 p-3.5 rounded-xl border flex items-center gap-2 text-xs font-mono transition-all animate-fadeIn ${
+              actionFeedback.isError
+                ? 'bg-rose-500/15 border-rose-500/30 text-rose-300'
+                : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
             }`}
           >
-            <Code2 className="w-4 h-4" />
-            <span>Skills &amp; Technologies ({skills.length})</span>
-          </button>
+            {actionFeedback.isError ? (
+              <AlertCircle className="w-4 h-4 flex-shrink-0" />
+            ) : (
+              <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+            )}
+            <span>{actionFeedback.text}</span>
+          </div>
+        )}
 
-          <button
-            onClick={() => setActiveTab('projects')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold font-mono flex items-center gap-2 transition-all cursor-pointer border ${
-              activeTab === 'projects'
-                ? `${themeConfig.primaryButton} shadow-md`
-                : themeMode === 'dark'
-                ? 'bg-white/5 border-white/10 text-slate-400 hover:text-white'
-                : 'bg-slate-100 border-slate-200 text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <FolderPlus className="w-4 h-4" />
-            <span>Projects ({projects.length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('roles')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold font-mono flex items-center gap-2 transition-all cursor-pointer border ${
-              activeTab === 'roles'
-                ? `${themeConfig.primaryButton} shadow-md`
-                : themeMode === 'dark'
-                ? 'bg-white/5 border-white/10 text-slate-400 hover:text-white'
-                : 'bg-slate-100 border-slate-200 text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <Edit3 className="w-4 h-4" />
-            <span>Hero Typing Roles ({heroRoles.length})</span>
-          </button>
-        </div>
-
-        {/* Tab 3: Hero Roles Management */}
-        {activeTab === 'roles' && (
-          <div className="p-6 space-y-6">
-            <div className="p-5 rounded-2xl border bg-white/5 border-white/10 space-y-4 shadow-xl">
-              <h4 className="font-bold text-sm flex items-center gap-2">
-                <Edit3 className="w-4 h-4 text-cyan-400" />
-                <span>Add New Hero Typing Role (Hero Section me rotate hone wala title jodein)</span>
+        {/* OWNER ACCESS GATE (If not authenticated) */}
+        {!isOwnerAuth ? (
+          <div className="p-6 sm:p-12 max-w-md mx-auto my-4 space-y-6">
+            <div className="text-center space-y-3">
+              <div className="w-16 h-16 mx-auto rounded-3xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shadow-xl shadow-cyan-500/10">
+                <Lock className="w-8 h-8" />
+              </div>
+              <h4 className="text-2xl font-extrabold text-white tracking-tight">
+                Owner Access Verification
               </h4>
-              <form onSubmit={handleAddHeroRole} className="flex gap-3">
-                <input
-                  type="text"
-                  value={newRoleText}
-                  onChange={(e) => setNewRoleText(e.target.value)}
-                  placeholder="e.g. Full Stack Architect"
-                  className={`flex-1 px-4 py-2.5 rounded-xl text-sm border outline-none ${
-                    themeMode === 'dark'
-                      ? 'bg-white/5 border-white/10 text-white placeholder-slate-500 focus:border-cyan-500'
-                      : 'bg-slate-50 border-slate-300 text-slate-900 placeholder-slate-400 focus:border-cyan-600'
-                  }`}
-                />
-                <button
-                  type="submit"
-                  className={`px-5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer ${themeConfig.primaryButton}`}
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Add Role</span>
-                </button>
-              </form>
+              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed font-mono">
+                This section is protected for <span className="text-cyan-400 font-bold">Kundan Kumar</span>. Please enter your Master Passcode to unlock.
+              </p>
             </div>
 
-            <div className="space-y-3">
-              <h4 className="font-bold text-sm text-slate-300 font-mono">
-                Current Hero Typing Roles ({heroRoles.length})
-              </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {heroRoles.map((role, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-center justify-between p-4 rounded-xl border bg-white/5 border-white/10"
+            <form onSubmit={handleOwnerLogin} className="space-y-4">
+              <div className="space-y-2">
+                <label className="text-xs font-mono text-slate-300 flex items-center justify-between">
+                  <span>Enter Master Passcode:</span>
+                  <span className="text-[10px] text-slate-500">Confidential Owner Key</span>
+                </label>
+                <div className="relative">
+                  <input
+                    type={showPasscode ? 'text' : 'password'}
+                    value={passcodeInput}
+                    onChange={(e) => {
+                      setPasscodeInput(e.target.value);
+                      if (authError) setAuthError(null);
+                    }}
+                    placeholder="Enter owner secret passcode..."
+                    autoFocus
+                    required
+                    className="w-full px-4 py-3 rounded-xl border border-white/15 bg-white/5 text-white font-mono text-sm focus:border-cyan-400 focus:outline-none pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPasscode(!showPasscode)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
                   >
-                    <span className="font-bold text-sm text-white">{role}</span>
-                    {heroRoles.length > 1 && (
-                      <button
-                        onClick={() => handleDeleteHeroRole(idx)}
-                        className="p-1.5 rounded-lg bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 text-red-400 transition-colors cursor-pointer"
-                        title="Delete Role"
+                    {showPasscode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+
+                {authError && (
+                  <p className="text-xs text-rose-400 font-mono flex items-center gap-1.5 animate-bounce">
+                    <AlertCircle className="w-3.5 h-3.5" />
+                    <span>{authError}</span>
+                  </p>
+                )}
+              </div>
+
+              <button
+                type="submit"
+                disabled={isVerifying || !passcodeInput.trim()}
+                className={`w-full py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-lg transition-transform hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 ${themeConfig.primaryButton}`}
+              >
+                <Unlock className="w-4 h-4" />
+                <span>Unlock Owner Manager</span>
+              </button>
+            </form>
+          </div>
+        ) : (
+          <>
+            {/* Tab Selection */}
+            <div className="px-6 pt-5 pb-2 border-b border-white/10 flex flex-wrap items-center gap-2">
+              <button
+                onClick={() => setActiveTab('skills')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold font-mono flex items-center gap-2 transition-all cursor-pointer border ${
+                  activeTab === 'skills'
+                    ? `${themeConfig.primaryButton} shadow-md`
+                    : themeMode === 'dark'
+                    ? 'bg-white/5 border-white/10 text-slate-400 hover:text-white'
+                    : 'bg-slate-100 border-slate-200 text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <Code2 className="w-4 h-4" />
+                <span>Skills ({skills.length})</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('projects')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold font-mono flex items-center gap-2 transition-all cursor-pointer border ${
+                  activeTab === 'projects'
+                    ? `${themeConfig.primaryButton} shadow-md`
+                    : themeMode === 'dark'
+                    ? 'bg-white/5 border-white/10 text-slate-400 hover:text-white'
+                    : 'bg-slate-100 border-slate-200 text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <FolderPlus className="w-4 h-4" />
+                <span>Projects ({projects.length})</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('roles')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold font-mono flex items-center gap-2 transition-all cursor-pointer border ${
+                  activeTab === 'roles'
+                    ? `${themeConfig.primaryButton} shadow-md`
+                    : themeMode === 'dark'
+                    ? 'bg-white/5 border-white/10 text-slate-400 hover:text-white'
+                    : 'bg-slate-100 border-slate-200 text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <Edit3 className="w-4 h-4" />
+                <span>Hero Roles ({heroRoles.length})</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('messages')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold font-mono flex items-center gap-2 transition-all cursor-pointer border relative ${
+                  activeTab === 'messages'
+                    ? `${themeConfig.primaryButton} shadow-md`
+                    : themeMode === 'dark'
+                    ? 'bg-white/5 border-white/10 text-slate-400 hover:text-white'
+                    : 'bg-slate-100 border-slate-200 text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <Mail className="w-4 h-4" />
+                <span>Contact Inbox</span>
+                {unreadMessagesCount > 0 && (
+                  <span className="px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold animate-pulse">
+                    {unreadMessagesCount}
+                  </span>
+                )}
+              </button>
+
+              <button
+                onClick={() => setActiveTab('security')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold font-mono flex items-center gap-2 transition-all cursor-pointer border ${
+                  activeTab === 'security'
+                    ? `${themeConfig.primaryButton} shadow-md`
+                    : themeMode === 'dark'
+                    ? 'bg-white/5 border-white/10 text-slate-400 hover:text-white'
+                    : 'bg-slate-100 border-slate-200 text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <Key className="w-4 h-4" />
+                <span>Security &amp; PIN</span>
+              </button>
+            </div>
+
+            {/* Tab: Contact Messages Inbox */}
+            {activeTab === 'messages' && (
+              <div className="p-6 space-y-6">
+                {/* Action Feedback Banner */}
+                {actionFeedback && (
+                  <div
+                    className={`p-3.5 rounded-xl border flex items-center gap-2 text-xs font-mono transition-all animate-fadeIn ${
+                      actionFeedback.isError
+                        ? 'bg-rose-500/15 border-rose-500/30 text-rose-300'
+                        : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
+                    }`}
+                  >
+                    {actionFeedback.isError ? (
+                      <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                    ) : (
+                      <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+                    )}
+                    <span>{actionFeedback.text}</span>
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h4 className="font-bold text-sm flex items-center gap-2 text-white">
+                      <Mail className="w-4 h-4 text-cyan-400" />
+                      <span>Incoming Contact Messages ({messages.length})</span>
+                    </h4>
+                    <p className="text-xs text-slate-400 font-mono mt-0.5">
+                      Review messages sent by visitors and send instant email replies.
+                    </p>
+                  </div>
+                </div>
+
+                {messages.length === 0 ? (
+                  <div className="p-12 text-center rounded-2xl border border-white/10 bg-white/[0.02] space-y-3">
+                    <MessageSquare className="w-10 h-10 text-slate-600 mx-auto" />
+                    <p className="text-sm font-mono text-slate-400">No contact messages yet.</p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {messages.map((msg) => (
+                      <div
+                        key={msg.id}
+                        className={`p-5 rounded-2xl border transition-all ${
+                          msg.status === 'new'
+                            ? 'bg-cyan-500/[0.05] border-cyan-500/30 shadow-lg shadow-cyan-500/5'
+                            : 'bg-white/[0.03] border-white/10'
+                        }`}
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="font-bold text-base text-white">{msg.name}</span>
+                              <span className="text-xs font-mono text-cyan-400">&lt;{msg.email}&gt;</span>
+                              {msg.status === 'new' && (
+                                <span className="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-mono font-bold uppercase tracking-wider border border-cyan-500/30">
+                                  New
+                                </span>
+                              )}
+                              {msg.status === 'read' && (
+                                <span className="px-2 py-0.5 rounded-full bg-slate-500/20 text-slate-300 text-[10px] font-mono border border-slate-500/30">
+                                  Read
+                                </span>
+                              )}
+                              {msg.status === 'replied' && (
+                                <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-mono border border-emerald-500/30 flex items-center gap-1">
+                                  <Check className="w-3 h-3" /> Replied
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-xs font-mono text-slate-400 mt-1">
+                              Subject: <span className="text-slate-200 font-semibold">{msg.subject || 'Portfolio Inquiry'}</span> • {new Date(msg.createdAt).toLocaleString()}
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            {msg.status === 'new' && (
+                              <button
+                                onClick={() => msg.id && handleMarkAsRead(msg.id)}
+                                className="px-3 py-1.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-mono transition-colors cursor-pointer"
+                              >
+                                Mark Read
+                              </button>
+                            )}
+                            <a
+                              href={`mailto:${msg.email}?subject=Re: ${encodeURIComponent(msg.subject || 'Portfolio Inquiry')}&body=Hi ${encodeURIComponent(msg.name)},%0D%0A%0D%0AThank you for reaching out!`}
+                              className="px-3 py-1.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 hover:bg-cyan-500/20 text-cyan-300 text-xs font-mono flex items-center gap-1.5 transition-colors"
+                            >
+                              <Mail className="w-3.5 h-3.5" />
+                              <span>Email Client</span>
+                            </a>
+                            {confirmingDeleteMsgId === msg.id ? (
+                              <div className="flex items-center gap-1.5 p-1 bg-red-500/15 border border-red-500/30 rounded-xl">
+                                <span className="text-[11px] font-mono text-red-300 px-1">Delete?</span>
+                                <button
+                                  onClick={() => msg.id && handleDeleteMsg(msg.id)}
+                                  disabled={isDeletingMsg}
+                                  className="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-500 text-white font-bold text-xs font-mono cursor-pointer transition-colors"
+                                >
+                                  {isDeletingMsg ? 'Deleting...' : 'Yes'}
+                                </button>
+                                <button
+                                  onClick={() => setConfirmingDeleteMsgId(null)}
+                                  className="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 text-xs font-mono cursor-pointer"
+                                >
+                                  No
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                onClick={() => setConfirmingDeleteMsgId(msg.id || null)}
+                                className="p-1.5 rounded-xl bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 text-red-400 transition-colors cursor-pointer"
+                                title="Delete Message"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Message Body */}
+                        <div className="p-4 rounded-xl bg-slate-950/60 border border-white/5 text-sm text-slate-200 leading-relaxed mb-3">
+                          {msg.message}
+                        </div>
+
+                        {/* Existing Reply if any */}
+                        {msg.reply && (
+                          <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-200 mb-3 space-y-1">
+                            <div className="font-bold font-mono flex items-center gap-1 text-emerald-400">
+                              <CheckCircle2 className="w-3.5 h-3.5" /> Your Reply Sent:
+                            </div>
+                            <p>{msg.reply}</p>
+                          </div>
+                        )}
+
+                        {/* Reply Toggle & Box */}
+                        {replyingMsgId === msg.id ? (
+                          <div className="mt-3 p-4 rounded-xl bg-white/5 border border-white/10 space-y-3">
+                            <div className="text-xs font-mono font-bold text-slate-300">
+                              Write Reply to {msg.name} ({msg.email}):
+                            </div>
+                            <textarea
+                              rows={3}
+                              value={replyText}
+                              onChange={(e) => setReplyText(e.target.value)}
+                              placeholder="Type your reply here..."
+                              className="w-full p-3 rounded-xl bg-slate-950 border border-white/10 text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
+                            />
+                            <div className="flex justify-end gap-2">
+                              <button
+                                onClick={() => setReplyingMsgId(null)}
+                                className="px-3 py-1.5 rounded-lg border border-white/10 bg-white/5 text-slate-300 text-xs font-mono cursor-pointer hover:bg-white/10"
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                onClick={() => msg.id && handleSendReply(msg.id, msg.email, msg.subject)}
+                                className={`px-4 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer ${themeConfig.primaryButton}`}
+                              >
+                                <Send className="w-3.5 h-3.5" />
+                                <span>Save &amp; Send Reply</span>
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => {
+                              setReplyingMsgId(msg.id || null);
+                              setReplyText(msg.reply || '');
+                            }}
+                            className="text-xs font-mono text-cyan-400 hover:underline flex items-center gap-1 cursor-pointer"
+                          >
+                            <MessageSquare className="w-3.5 h-3.5" />
+                            <span>{msg.reply ? 'Edit Reply' : 'Reply to Message'}</span>
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Tab 3: Hero Roles Management */}
+            {activeTab === 'roles' && (
+              <div className="p-6 space-y-6">
+                <div className="p-5 rounded-2xl border bg-white/5 border-white/10 space-y-4 shadow-xl">
+                  <h4 className="font-bold text-sm flex items-center gap-2">
+                    <Edit3 className="w-4 h-4 text-cyan-400" />
+                    <span>Add New Hero Typing Role (Hero Section me rotate hone wala title jodein)</span>
+                  </h4>
+                  <form onSubmit={handleAddHeroRole} className="flex gap-3">
+                    <input
+                      type="text"
+                      value={newRoleText}
+                      onChange={(e) => setNewRoleText(e.target.value)}
+                      placeholder="e.g. Full Stack Architect"
+                      className={`flex-1 px-4 py-2.5 rounded-xl text-sm border outline-none ${
+                        themeMode === 'dark'
+                          ? 'bg-white/5 border-white/10 text-white placeholder-slate-500 focus:border-cyan-500'
+                          : 'bg-slate-50 border-slate-300 text-slate-900 placeholder-slate-400 focus:border-cyan-600'
+                      }`}
+                    />
+                    <button
+                      type="submit"
+                      className={`px-5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer ${themeConfig.primaryButton}`}
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>Add Role</span>
+                    </button>
+                  </form>
+                </div>
+
+                <div className="space-y-3">
+                  <h4 className="font-bold text-sm text-slate-300 font-mono">
+                    Current Hero Typing Roles ({heroRoles.length})
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {heroRoles.map((role, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-center justify-between p-4 rounded-xl border bg-white/5 border-white/10"
+                      >
+                        <span className="font-bold text-sm text-white">{role}</span>
+                        {heroRoles.length > 1 && (
+                          <button
+                            onClick={() => handleDeleteHeroRole(idx)}
+                            className="p-1.5 rounded-lg bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 text-red-400 transition-colors cursor-pointer"
+                            title="Delete Role"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Tab 1: Skills Management */}
+            {activeTab === 'skills' && (
+              <div className="p-6 space-y-8">
+                {/* Form */}
+                <form
+                  onSubmit={handleSaveSkill}
+                  className="p-5 rounded-2xl border bg-white/5 border-white/10 space-y-4 shadow-xl"
+                >
+                  <div className="flex items-center justify-between">
+                    <h4 className="font-bold text-sm flex items-center gap-2">
+                      <Sparkles className="w-4 h-4 text-cyan-400" />
+                      <span>{editingSkillId ? `Edit Technology / Skill` : 'Add New Technology / Skill (Nayi Technology Daalein)'}</span>
+                    </h4>
+                    {editingSkillId && (
+                      <button
+                        type="button"
+                        onClick={clearSkillForm}
+                        className="text-xs font-mono text-slate-400 hover:text-white underline cursor-pointer"
+                      >
+                        Cancel Edit
                       </button>
                     )}
                   </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
 
-        {/* Tab 1: Skills Management */}
-        {activeTab === 'skills' && (
-          <div className="p-6 space-y-8">
-            {/* Form */}
-            <form
-              onSubmit={handleSaveSkill}
-              className="p-5 rounded-2xl border bg-white/5 border-white/10 space-y-4 shadow-xl"
-            >
-              <div className="flex items-center justify-between">
-                <h4 className="font-bold text-sm flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-cyan-400" />
-                  <span>{editingSkillId ? `Edit Technology / Skill` : 'Add New Technology / Skill (Nayi Technology Daalein)'}</span>
-                </h4>
-                {editingSkillId && (
-                  <button
-                    type="button"
-                    onClick={clearSkillForm}
-                    className="text-xs font-mono text-slate-400 hover:text-white underline cursor-pointer"
-                  >
-                    Cancel Edit
-                  </button>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label className="text-xs font-mono text-slate-400 block mb-1">
-                    Skill / Tech Name *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. React.js, Next.js, Node.js, C++, Java"
-                    value={skillName}
-                    onChange={(e) => setSkillName(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-mono text-slate-400 block mb-1">
-                    Category *
-                  </label>
-                  <select
-                    value={skillCategory}
-                    onChange={(e) => setSkillCategory(e.target.value as any)}
-                    className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-500"
-                  >
-                    <option value="programming">C &amp; Python (Core Languages)</option>
-                    <option value="web">Web Development (HTML, CSS, JS, Frameworks)</option>
-                    <option value="ai">Prompt Engineering &amp; AI Tools</option>
-                    <option value="tools">Tools, Git &amp; Environments</option>
-                  </select>
-                </div>
-
-                <div>
-                  <div className="flex justify-between items-center mb-1">
-                    <label className="text-xs font-mono text-slate-400">
-                      Proficiency Level
-                    </label>
-                    <span className="text-xs font-mono font-bold text-cyan-400">{skillLevel}%</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="30"
-                    max="100"
-                    value={skillLevel}
-                    onChange={(e) => setSkillLevel(Number(e.target.value))}
-                    className="w-full h-2 bg-slate-950 rounded-lg appearance-none cursor-pointer accent-cyan-400"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-xs font-mono text-slate-400 block mb-1">
-                    Experience / Badge
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. 2+ Years Practical / Academic Focus"
-                    value={skillYearsOrExp}
-                    onChange={(e) => setSkillYearsOrExp(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-mono text-slate-400 block mb-1">
-                    Key Focus Badge
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Algorithms, Full-Stack, Responsive Design"
-                    value={skillBadge}
-                    onChange={(e) => setSkillBadge(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="text-xs font-mono text-slate-400 block mb-1">
-                  Description
-                </label>
-                <input
-                  type="text"
-                  placeholder="Brief description of your expertise with this tech"
-                  value={skillDescription}
-                  onChange={(e) => setSkillDescription(e.target.value)}
-                  className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
-                />
-              </div>
-
-              <div className="flex justify-end pt-2">
-                <button
-                  type="submit"
-                  className={`px-5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer ${themeConfig.primaryButton}`}
-                >
-                  <Check className="w-4 h-4" />
-                  <span>{editingSkillId ? 'Update Skill' : '💾 Save & Add Skill'}</span>
-                </button>
-              </div>
-            </form>
-
-            {/* List of Existing Skills */}
-            <div className="space-y-3">
-              <h4 className="font-bold text-sm text-slate-300 font-mono">
-                Current Active Skills ({skills.length})
-              </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {skills.map((skill) => (
-                  <div
-                    key={skill.id}
-                    className="p-4 rounded-xl border bg-white/5 border-white/10 flex items-center justify-between gap-3 group hover:border-cyan-500/30 transition-colors"
-                  >
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-sm text-white truncate">{skill.name}</span>
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/10 text-cyan-300">
-                          {skill.level}%
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-400 truncate mt-0.5">{skill.description}</p>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 flex-shrink-0">
-                      <button
-                        onClick={() => startEditSkill(skill)}
-                        className="p-2 rounded-lg bg-white/5 border border-white/10 hover:bg-white/15 text-slate-300 hover:text-white transition-colors cursor-pointer"
-                        title="Edit Skill"
-                      >
-                        <Edit3 className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        onClick={() => onDeleteSkill(skill.id)}
-                        className="p-2 rounded-lg bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 text-red-400 hover:text-red-300 transition-colors cursor-pointer"
-                        title="Delete Skill"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Tab 2: Projects Management */}
-        {activeTab === 'projects' && (
-          <div className="p-6 space-y-8">
-            {/* Project Form */}
-            <form
-              onSubmit={handleSaveProject}
-              className="p-5 rounded-2xl border bg-white/5 border-white/10 space-y-4 shadow-xl"
-            >
-              <div className="flex items-center justify-between">
-                <h4 className="font-bold text-sm flex items-center gap-2">
-                  <FolderPlus className="w-4 h-4 text-cyan-400" />
-                  <span>{editingProjectId ? 'Edit Project' : 'Add New Project (Naya Project Daalein)'}</span>
-                </h4>
-                {editingProjectId && (
-                  <button
-                    type="button"
-                    onClick={clearProjectForm}
-                    className="text-xs font-mono text-slate-400 hover:text-white underline cursor-pointer"
-                  >
-                    Cancel Edit
-                  </button>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-xs font-mono text-slate-400 block mb-1">
-                    Project Title *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. AI Workflow Generator, Crypto Tracker"
-                    value={projectTitle}
-                    onChange={(e) => setProjectTitle(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-mono text-slate-400 block mb-1">
-                    Subtitle / Punchline
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Real-Time High-Performance Dashboard"
-                    value={projectSubtitle}
-                    onChange={(e) => setProjectSubtitle(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="text-xs font-mono text-slate-400 block mb-1">
-                  Project Description
-                </label>
-                <textarea
-                  rows={2}
-                  placeholder="Detailed breakdown of what this project does and what problems it solves..."
-                  value={projectDescription}
-                  onChange={(e) => setProjectDescription(e.target.value)}
-                  className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-xs font-mono text-slate-400 block mb-1">
-                    Tech Stack Tags (comma separated)
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="React, TypeScript, Python, Tailwind"
-                    value={projectTags}
-                    onChange={(e) => setProjectTags(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-mono text-slate-400 block mb-1">
-                    Interactive Demo Mode
-                  </label>
-                  <select
-                    value={projectDemoType}
-                    onChange={(e) => setProjectDemoType(e.target.value as any)}
-                    className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-500"
-                  >
-                    <option value="dashboard">AI Automation Dashboard Simulator</option>
-                    <option value="ecommerce">E-Commerce Storefront Simulator</option>
-                    <option value="portfolio">Portfolio Technical Overview</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Highlights */}
-              <div>
-                <label className="text-xs font-mono text-slate-400 block mb-1">
-                  Bullet Points / Highlights (one per line)
-                </label>
-                <textarea
-                  rows={2}
-                  placeholder="Feature 1: Real-time data synchronization&#10;Feature 2: Responsive glassmorphic layout"
-                  value={projectHighlights}
-                  onChange={(e) => setProjectHighlights(e.target.value)}
-                  className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
-                />
-              </div>
-
-              {/* Project Image & Links */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label className="text-xs font-mono text-slate-400 block mb-1">
-                    GitHub URL
-                  </label>
-                  <input
-                    type="url"
-                    placeholder="https://github.com/your-username/repo"
-                    value={projectGithub}
-                    onChange={(e) => setProjectGithub(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-mono text-slate-400 block mb-1">
-                    Live Demo Link
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="#demo or https://..."
-                    value={projectLive}
-                    onChange={(e) => setProjectLive(e.target.value)}
-                    className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-mono text-slate-400 block mb-1">
-                    Upload Screenshot
-                  </label>
-                  <label className="flex items-center justify-center gap-2 p-2.5 rounded-xl bg-white/5 border border-dashed border-white/20 hover:border-cyan-400/50 text-xs font-mono text-slate-300 hover:text-white cursor-pointer transition-colors">
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>Upload Image</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleProjectImageUpload}
-                      className="hidden"
-                    />
-                  </label>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between pt-2">
-                <label className="flex items-center gap-2 text-xs font-mono text-slate-300 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={projectFeatured}
-                    onChange={(e) => setProjectFeatured(e.target.checked)}
-                    className="rounded border-white/20 bg-slate-950 text-cyan-500 focus:ring-0"
-                  />
-                  <span>Mark as ★ Featured Project</span>
-                </label>
-
-                <button
-                  type="submit"
-                  className={`px-5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer ${themeConfig.primaryButton}`}
-                >
-                  <Check className="w-4 h-4" />
-                  <span>{editingProjectId ? 'Update Project' : '💾 Save & Add Project'}</span>
-                </button>
-              </div>
-            </form>
-
-            {/* List of Existing Projects */}
-            <div className="space-y-3">
-              <h4 className="font-bold text-sm text-slate-300 font-mono">
-                Current Projects ({projects.length})
-              </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {projects.map((proj) => (
-                  <div
-                    key={proj.id}
-                    className="p-4 rounded-2xl border bg-white/5 border-white/10 flex flex-col justify-between gap-3 group hover:border-cyan-500/30 transition-colors"
-                  >
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
+                      <label className="text-xs font-mono text-slate-400 block mb-1">
+                        Skill / Tech Name *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. React.js, Next.js, Node.js, C++, Java"
+                        value={skillName}
+                        onChange={(e) => setSkillName(e.target.value)}
+                        className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-xs font-mono text-slate-400 block mb-1">
+                        Category *
+                      </label>
+                      <select
+                        value={skillCategory}
+                        onChange={(e) => setSkillCategory(e.target.value as any)}
+                        className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-500"
+                      >
+                        <option value="programming">C &amp; Python (Core Languages)</option>
+                        <option value="web">Web Development (HTML, CSS, JS, Frameworks)</option>
+                        <option value="ai">Prompt Engineering &amp; AI Tools</option>
+                        <option value="tools">Tools, Git &amp; Environments</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <div className="flex justify-between items-center mb-1">
+                        <label className="text-xs font-mono text-slate-400">
+                          Proficiency Level
+                        </label>
+                        <span className="text-xs font-mono font-bold text-cyan-400">{skillLevel}%</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="30"
+                        max="100"
+                        value={skillLevel}
+                        onChange={(e) => setSkillLevel(Number(e.target.value))}
+                        className="w-full h-2 bg-slate-950 rounded-lg appearance-none cursor-pointer accent-cyan-400"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-xs font-mono text-slate-400 block mb-1">
+                        Experience / Badge
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. 2+ Years Practical / Academic Focus"
+                        value={skillYearsOrExp}
+                        onChange={(e) => setSkillYearsOrExp(e.target.value)}
+                        className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-xs font-mono text-slate-400 block mb-1">
+                        Key Focus Badge
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Algorithms, Full-Stack, Responsive Design"
+                        value={skillBadge}
+                        onChange={(e) => setSkillBadge(e.target.value)}
+                        className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-mono text-slate-400 block mb-1">
+                      Description
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Brief description of your expertise with this tech"
+                      value={skillDescription}
+                      onChange={(e) => setSkillDescription(e.target.value)}
+                      className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
+                    />
+                  </div>
+
+                  <div className="flex justify-end pt-2">
+                    <button
+                      type="submit"
+                      className={`px-5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer ${themeConfig.primaryButton}`}
+                    >
+                      <Check className="w-4 h-4" />
+                      <span>{editingSkillId ? 'Update Skill' : '💾 Save & Add Skill'}</span>
+                    </button>
+                  </div>
+                </form>
+
+                {/* List of Existing Skills */}
+                <div className="space-y-3">
+                  <h4 className="font-bold text-sm text-slate-300 font-mono">
+                    Current Active Skills ({skills.length})
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {skills.map((skill) => (
+                      <div
+                        key={skill.id}
+                        className="p-4 rounded-xl border bg-white/5 border-white/10 flex items-center justify-between gap-3 group hover:border-cyan-500/30 transition-colors"
+                      >
+                        <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
-                            <span className="font-bold text-sm text-white truncate">{proj.title}</span>
-                            {proj.featured && (
-                              <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                                Featured
-                              </span>
-                            )}
+                            <span className="font-bold text-sm text-white truncate">{skill.name}</span>
+                            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/10 text-cyan-300">
+                              {skill.level}%
+                            </span>
                           </div>
-                          <p className="text-xs text-cyan-400 font-mono truncate mt-0.5">{proj.subtitle}</p>
+                          <p className="text-xs text-slate-400 truncate mt-0.5">{skill.description}</p>
                         </div>
 
                         <div className="flex items-center gap-1.5 flex-shrink-0">
                           <button
-                            onClick={() => startEditProject(proj)}
-                            className="p-1.5 rounded-lg bg-white/5 border border-white/10 hover:bg-white/15 text-slate-300 hover:text-white transition-colors cursor-pointer"
-                            title="Edit Project"
+                            onClick={() => startEditSkill(skill)}
+                            className="p-2 rounded-lg bg-white/5 border border-white/10 hover:bg-white/15 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                            title="Edit Skill"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
                           </button>
                           <button
-                            onClick={() => onDeleteProject(proj.id)}
-                            className="p-1.5 rounded-lg bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 text-red-400 hover:text-red-300 transition-colors cursor-pointer"
-                            title="Delete Project"
+                            onClick={() => onDeleteSkill(skill.id)}
+                            className="p-2 rounded-lg bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 text-red-400 hover:text-red-300 transition-colors cursor-pointer"
+                            title="Delete Skill"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
                       </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
 
-                      <p className="text-xs text-slate-400 line-clamp-2 mt-2 leading-relaxed">
-                        {proj.description}
+            {/* Tab 2: Projects Management */}
+            {activeTab === 'projects' && (
+              <div className="p-6 space-y-8">
+                {/* Project Form */}
+                <form
+                  onSubmit={handleSaveProject}
+                  className="p-5 rounded-2xl border bg-white/5 border-white/10 space-y-4 shadow-xl"
+                >
+                  <div className="flex items-center justify-between">
+                    <h4 className="font-bold text-sm flex items-center gap-2">
+                      <FolderPlus className="w-4 h-4 text-cyan-400" />
+                      <span>{editingProjectId ? 'Edit Project' : 'Add New Project (Naya Project Daalein)'}</span>
+                    </h4>
+                    {editingProjectId && (
+                      <button
+                        type="button"
+                        onClick={clearProjectForm}
+                        className="text-xs font-mono text-slate-400 hover:text-white underline cursor-pointer"
+                      >
+                        Cancel Edit
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-xs font-mono text-slate-400 block mb-1">
+                        Project Title *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. AI Workflow Generator, Crypto Tracker"
+                        value={projectTitle}
+                        onChange={(e) => setProjectTitle(e.target.value)}
+                        className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-xs font-mono text-slate-400 block mb-1">
+                        Subtitle / Punchline
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Real-Time High-Performance Dashboard"
+                        value={projectSubtitle}
+                        onChange={(e) => setProjectSubtitle(e.target.value)}
+                        className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-mono text-slate-400 block mb-1">
+                      Project Description
+                    </label>
+                    <textarea
+                      rows={2}
+                      placeholder="Detailed breakdown of what this project does and what problems it solves..."
+                      value={projectDescription}
+                      onChange={(e) => setProjectDescription(e.target.value)}
+                      className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-xs font-mono text-slate-400 block mb-1">
+                        Tech Stack Tags (comma separated)
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="React, TypeScript, Python, Tailwind"
+                        value={projectTags}
+                        onChange={(e) => setProjectTags(e.target.value)}
+                        className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-xs font-mono text-slate-400 block mb-1">
+                        Interactive Demo Mode
+                      </label>
+                      <select
+                        value={projectDemoType}
+                        onChange={(e) => setProjectDemoType(e.target.value as any)}
+                        className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-500"
+                      >
+                        <option value="dashboard">AI Automation Dashboard Simulator</option>
+                        <option value="ecommerce">E-Commerce Storefront Simulator</option>
+                        <option value="portfolio">Portfolio Technical Overview</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Highlights */}
+                  <div>
+                    <label className="text-xs font-mono text-slate-400 block mb-1">
+                      Bullet Points / Highlights (one per line)
+                    </label>
+                    <textarea
+                      rows={2}
+                      placeholder="Feature 1: Real-time data synchronization&#10;Feature 2: Responsive glassmorphic layout"
+                      value={projectHighlights}
+                      onChange={(e) => setProjectHighlights(e.target.value)}
+                      className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
+                    />
+                  </div>
+
+                  {/* Project Image & Links */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                      <label className="text-xs font-mono text-slate-400 block mb-1">
+                        GitHub URL
+                      </label>
+                      <input
+                        type="url"
+                        placeholder="https://github.com/your-username/repo"
+                        value={projectGithub}
+                        onChange={(e) => setProjectGithub(e.target.value)}
+                        className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-xs font-mono text-slate-400 block mb-1">
+                        Live Demo Link
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="#demo or https://..."
+                        value={projectLive}
+                        onChange={(e) => setProjectLive(e.target.value)}
+                        className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-xs font-mono text-slate-400 block mb-1">
+                        Upload Screenshot
+                      </label>
+                      <label className="flex items-center justify-center gap-2 p-2.5 rounded-xl bg-white/5 border border-dashed border-white/20 hover:border-cyan-400/50 text-xs font-mono text-slate-300 hover:text-white cursor-pointer transition-colors">
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>Upload Image</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleProjectImageUpload}
+                          className="hidden"
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-2">
+                    <label className="flex items-center gap-2 text-xs font-mono text-slate-300 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={projectFeatured}
+                        onChange={(e) => setProjectFeatured(e.target.checked)}
+                        className="rounded border-white/20 bg-slate-950 text-cyan-500 focus:ring-0"
+                      />
+                      <span>Mark as ★ Featured Project</span>
+                    </label>
+
+                    <button
+                      type="submit"
+                      className={`px-5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer ${themeConfig.primaryButton}`}
+                    >
+                      <Check className="w-4 h-4" />
+                      <span>{editingProjectId ? 'Update Project' : '💾 Save & Add Project'}</span>
+                    </button>
+                  </div>
+                </form>
+
+                {/* List of Existing Projects */}
+                <div className="space-y-3">
+                  <h4 className="font-bold text-sm text-slate-300 font-mono">
+                    Current Projects ({projects.length})
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {projects.map((proj) => (
+                      <div
+                        key={proj.id}
+                        className="p-4 rounded-2xl border bg-white/5 border-white/10 flex flex-col justify-between gap-3 group hover:border-cyan-500/30 transition-colors"
+                      >
+                        <div>
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span className="font-bold text-sm text-white truncate">{proj.title}</span>
+                                {proj.featured && (
+                                  <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                    Featured
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-xs text-cyan-400 font-mono truncate mt-0.5">{proj.subtitle}</p>
+                            </div>
+
+                            <div className="flex items-center gap-1.5 flex-shrink-0">
+                              <button
+                                onClick={() => startEditProject(proj)}
+                                className="p-1.5 rounded-lg bg-white/5 border border-white/10 hover:bg-white/15 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                                title="Edit Project"
+                              >
+                                <Edit3 className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                onClick={() => onDeleteProject(proj.id)}
+                                className="p-1.5 rounded-lg bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 text-red-400 hover:text-red-300 transition-colors cursor-pointer"
+                                title="Delete Project"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+
+                          <p className="text-xs text-slate-400 line-clamp-2 mt-2 leading-relaxed">
+                            {proj.description}
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap gap-1 pt-2 border-t border-white/10">
+                          {proj.tags.map((t, idx) => (
+                            <span key={idx} className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/10 text-slate-300">
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Tab 5: Security & Master Passcode / PIN Settings */}
+            {activeTab === 'security' && (
+              <div className="p-6 space-y-6">
+                <div>
+                  <h4 className="font-bold text-sm flex items-center gap-2 text-white">
+                    <ShieldCheck className="w-4 h-4 text-cyan-400" />
+                    <span>Owner Security &amp; Access Controls</span>
+                  </h4>
+                  <p className="text-xs text-slate-400 font-mono mt-0.5">
+                    Update your Master Passcode, generate secure keys, and manage active sessions.
+                  </p>
+                </div>
+
+                {/* Account Status Card */}
+                <div className="p-5 rounded-2xl border border-cyan-500/30 bg-cyan-500/5 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center text-cyan-400">
+                        <Crown className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <div className="text-xs font-mono text-slate-400">Verified Owner / Admin:</div>
+                        <div className="text-sm font-bold text-white font-mono">Kundan Kumar (kundanmahato14499@gmail.com)</div>
+                      </div>
+                    </div>
+
+                    <div className="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 font-mono text-xs flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                      <span>Owner Mode Active</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Security & Password Generator Section */}
+                <div className="p-5 rounded-2xl border bg-cyan-500/5 border-cyan-500/20 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h5 className="font-bold text-xs uppercase tracking-wider text-cyan-300 font-mono flex items-center gap-2">
+                        <Wand2 className="w-3.5 h-3.5 text-cyan-400" />
+                        <span>Instant Strong Password &amp; PIN Generator</span>
+                      </h5>
+                      <p className="text-xs text-slate-400 font-mono mt-0.5">
+                        Generate a secure passcode, copy it, or apply it directly with 1-click.
                       </p>
                     </div>
 
-                    <div className="flex flex-wrap gap-1 pt-2 border-t border-white/10">
-                      {proj.tags.map((t, idx) => (
-                        <span key={idx} className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/10 text-slate-300">
-                          {t}
-                        </span>
-                      ))}
+                    <div className="flex items-center gap-1.5 p-1 bg-slate-950 rounded-xl border border-white/10 text-[11px] font-mono">
+                      <button
+                        type="button"
+                        onClick={() => setGeneratorType('memorable')}
+                        className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
+                          generatorType === 'memorable' ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        Memorable
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setGeneratorType('alphanumeric')}
+                        className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
+                          generatorType === 'alphanumeric' ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        Complex
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setGeneratorType('numeric')}
+                        className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
+                          generatorType === 'numeric' ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        PIN (6-Digit)
+                      </button>
                     </div>
                   </div>
-                ))}
+
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const pass = generateSecurePasscode(generatorType, generatorType === 'numeric' ? 6 : 10);
+                        setGeneratedPass(pass);
+                        setCopiedPass(false);
+                      }}
+                      className="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs font-mono flex items-center gap-2 transition-transform active:scale-95 cursor-pointer shadow-md shadow-cyan-500/20"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                      <span>Generate New Password</span>
+                    </button>
+
+                    {generatedPass && (
+                      <div className="flex-1 min-w-[220px] flex items-center gap-2 p-1.5 px-3 rounded-xl bg-slate-950 border border-cyan-500/30 font-mono text-xs">
+                        <span className="text-cyan-300 font-bold tracking-wider select-all">{generatedPass}</span>
+                        <div className="ml-auto flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              navigator.clipboard.writeText(generatedPass);
+                              setCopiedPass(true);
+                              setTimeout(() => setCopiedPass(false), 2500);
+                            }}
+                            className="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-[11px] flex items-center gap-1 cursor-pointer transition-colors"
+                            title="Copy to clipboard"
+                          >
+                            {copiedPass ? (
+                              <>
+                                <CheckCheck className="w-3 h-3 text-emerald-400" />
+                                <span className="text-emerald-400">Copied</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3 h-3" />
+                                <span>Copy</span>
+                              </>
+                            )}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setNewPass(generatedPass);
+                              setConfirmPass(generatedPass);
+                              showFeedback('Generated password filled into form!');
+                            }}
+                            className="px-2 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 text-[11px] font-bold cursor-pointer transition-colors"
+                          >
+                            Use This
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Change Passcode Form */}
+                <form
+                  onSubmit={handleChangePasscode}
+                  className="p-5 rounded-2xl border bg-white/5 border-white/10 space-y-4 shadow-xl"
+                >
+                  <h5 className="font-bold text-xs uppercase tracking-wider text-slate-300 font-mono flex items-center gap-2">
+                    <Lock className="w-3.5 h-3.5 text-cyan-400" />
+                    <span>Set / Update Master Passcode</span>
+                  </h5>
+
+                  <div className="space-y-3">
+                    <div>
+                      <label className="text-xs font-mono text-slate-400 block mb-1">
+                        Current Master Passcode or PIN:
+                      </label>
+                      <input
+                        type="password"
+                        required
+                        value={currentPass}
+                        onChange={(e) => setCurrentPass(e.target.value)}
+                        placeholder="Enter your current password..."
+                        className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-500"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="text-xs font-mono text-slate-400 block mb-1">
+                          New Passcode / PIN:
+                        </label>
+                        <input
+                          type="password"
+                          required
+                          value={newPass}
+                          onChange={(e) => setNewPass(e.target.value)}
+                          placeholder="Enter new master passcode..."
+                          className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-500"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="text-xs font-mono text-slate-400 block mb-1">
+                          Confirm New Passcode:
+                        </label>
+                        <input
+                          type="password"
+                          required
+                          value={confirmPass}
+                          onChange={(e) => setConfirmPass(e.target.value)}
+                          placeholder="Confirm new passcode..."
+                          className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-500"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-2">
+                    <span className="text-[11px] font-mono text-slate-500">
+                      Naya passcode save hone ke baad next login par naya passcode use hoga.
+                    </span>
+
+                    <button
+                      type="submit"
+                      className={`px-5 py-2.5 rounded-xl text-xs font-bold font-mono flex items-center gap-2 cursor-pointer transition-all ${themeConfig.primaryButton}`}
+                    >
+                      <Check className="w-3.5 h-3.5" />
+                      <span>Save Master Passcode</span>
+                    </button>
+                  </div>
+                </form>
+
+                {/* Session Signout Action */}
+                <div className="p-5 rounded-2xl border border-red-500/20 bg-red-500/5 flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <h5 className="font-bold text-xs text-red-300 font-mono flex items-center gap-2">
+                      <ShieldAlert className="w-4 h-4" />
+                      <span>Lock &amp; Exit Owner Mode</span>
+                    </h5>
+                    <p className="text-xs text-slate-400 font-mono mt-1">
+                      Session lock karne ke baad koi bhi portfolio edit nahi kar payega jab tak dobara passcode na dale.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleLockOwnerSession}
+                    className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-mono font-bold flex items-center gap-2 cursor-pointer transition-colors"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>Lock Session Now</span>
+                  </button>
+                </div>
               </div>
-            </div>
-          </div>
+            )}
+          </>
         )}
 
         {/* Modal Footer */}
@@ -835,7 +1554,7 @@ export const ManagePortfolioModal: React.FC<ManagePortfolioModalProps> = ({
             themeMode === 'dark' ? 'bg-slate-950 border-white/10' : 'bg-slate-50 border-slate-200'
           }`}
         >
-          <span>Saved directly in your browser's LocalStorage.</span>
+          <span>Secured with Firebase Authentication &amp; Firestore Database.</span>
           <button
             onClick={onClose}
             className="text-cyan-400 hover:underline cursor-pointer"

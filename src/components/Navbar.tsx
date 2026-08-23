@@ -2,7 +2,20 @@ import React, { useState, useEffect } from 'react';
 import { ThemeColor, ThemeMode } from '../types';
 import { getThemeConfig } from '../utils/themeStyles';
 import { downloadResumeDocument } from '../utils/downloadResume';
-import { Sun, Moon, Menu, X, FileText, PlusCircle, Download, Volume2, VolumeX } from 'lucide-react';
+import { checkIsOwnerAuthenticated } from '../services/ownerAuth';
+import {
+  Sun,
+  Moon,
+  Menu,
+  X,
+  FileText,
+  PlusCircle,
+  Download,
+  Volume2,
+  VolumeX,
+  Crown,
+  Lock,
+} from 'lucide-react';
 
 interface NavbarProps {
   themeColor: ThemeColor;
@@ -27,6 +40,15 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isOwner, setIsOwner] = useState(false);
+
+  useEffect(() => {
+    setIsOwner(checkIsOwnerAuthenticated());
+    const interval = setInterval(() => {
+      setIsOwner(checkIsOwnerAuthenticated());
+    }, 2000);
+    return () => clearInterval(interval);
+  }, []);
 
   const themeConfig = getThemeConfig(themeColor);
 
@@ -164,16 +186,28 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               id="nav-manage-portfolio-btn"
               onClick={onOpenManage}
-              title="Add or Update Technologies and Projects"
-              className={`hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-all duration-200 cursor-pointer border ${
-                themeMode === 'dark'
+              title={isOwner ? "Owner Mode Active: Click to Manage Skills, Projects, Roles & Inbox" : "Owner Login: Kundan Kumar Admin Access"}
+              className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-all duration-200 cursor-pointer border ${
+                isOwner
+                  ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25 shadow-sm shadow-emerald-500/10'
+                  : themeMode === 'dark'
                   ? 'bg-cyan-500/10 border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/20'
                   : 'bg-cyan-50 border-cyan-200 text-cyan-700 hover:bg-cyan-100'
               }`}
             >
-              <PlusCircle className="w-3.5 h-3.5" />
-              <span className="hidden lg:inline">+ Add / Manage</span>
-              <span className="lg:hidden">+ Add</span>
+              {isOwner ? (
+                <>
+                  <Crown className="w-3.5 h-3.5 text-amber-400" />
+                  <span className="hidden lg:inline">👑 Admin: Kundan</span>
+                  <span className="lg:hidden">Admin</span>
+                </>
+              ) : (
+                <>
+                  <Lock className="w-3.5 h-3.5 text-cyan-400" />
+                  <span className="hidden lg:inline">🔐 Admin Access</span>
+                  <span className="lg:hidden">Admin</span>
+                </>
+              )}
             </button>
 
             {/* Sound Effects Toggle Button */}
@@ -305,10 +339,23 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setMobileMenuOpen(false);
                   onOpenManage();
                 }}
-                className="w-full py-2.5 rounded-xl border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 font-bold text-xs font-mono flex items-center justify-center gap-2"
+                className={`w-full py-2.5 rounded-xl border font-bold text-xs font-mono flex items-center justify-center gap-2 ${
+                  isOwner
+                    ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                    : 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300'
+                }`}
               >
-                <PlusCircle className="w-4 h-4" />
-                <span>+ Add / Manage Content</span>
+                {isOwner ? (
+                  <>
+                    <Crown className="w-4 h-4 text-amber-400" />
+                    <span>👑 Owner Dashboard (Active)</span>
+                  </>
+                ) : (
+                  <>
+                    <Lock className="w-4 h-4 text-cyan-400" />
+                    <span>🔐 Admin Access (Kundan)</span>
+                  </>
+                )}
               </button>
             </div>
           </div>

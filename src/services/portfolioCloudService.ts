@@ -21,6 +21,8 @@ export interface ContactMessage {
   subject?: string;
   message: string;
   createdAt?: any;
+  status?: 'new' | 'read' | 'replied';
+  reply?: string;
 }
 
 const SKILLS_COLLECTION = 'skills';
@@ -221,5 +223,58 @@ export const sendContactMessageToCloud = async (messageData: {
   } catch (error: any) {
     console.error('Failed to save contact message to Firestore:', error);
     return { success: false, error: error?.message || 'Failed to send message' };
+  }
+};
+
+/**
+ * Subscribe to contact messages for admin inbox
+ */
+export const subscribeToMessages = (onUpdate: (messages: ContactMessage[]) => void) => {
+  try {
+    const q = query(collection(db, MESSAGES_COLLECTION), orderBy('createdAt', 'desc'));
+    return onSnapshot(
+      q,
+      (snapshot) => {
+        const list: ContactMessage[] = [];
+        snapshot.forEach((docSnap) => {
+          list.push({ id: docSnap.id, ...docSnap.data() } as ContactMessage);
+        });
+        onUpdate(list);
+      },
+      (error) => {
+        console.error('Error subscribing to messages:', error);
+      }
+    );
+  } catch (err) {
+    console.error('Messages subscription error:', err);
+    return () => {};
+  }
+};
+
+/**
+ * Update a contact message (e.g. mark as read or add reply)
+ */
+export const updateContactMessageInCloud = async (id: string, data: Partial<ContactMessage> & { status?: string; reply?: string }) => {
+  try {
+    const ref = doc(db, MESSAGES_COLLECTION, id);
+    await setDoc(ref, data, { merge: true });
+    return { success: true };
+  } catch (error: any) {
+    console.error('Failed to update message:', error);
+    return { success: false, error: error?.message || 'Failed to update message' };
+  }
+};
+
+/**
+ * Delete a contact message
+ */
+export const deleteContactMessageFromCloud = async (id: string) => {
+  try {
+    const ref = doc(db, MESSAGES_COLLECTION, id);
+    await deleteDoc(ref);
+    return { success: true };
+  } catch (error: any) {
+    console.error('Failed to delete message:', error);
+    return { success: false, error: error?.message || 'Failed to delete message' };
   }
 };

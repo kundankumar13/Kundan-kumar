@@ -32,6 +32,7 @@ const PROJECTS_STORAGE_KEY = 'kundan_portfolio_projects_v1';
 export default function App() {
   const [themeColor, setThemeColor] = useState<ThemeColor>('cyan');
   const [themeMode, setThemeMode] = useState<ThemeMode>('dark');
+
   const [isResumeOpen, setIsResumeOpen] = useState(false);
   const [isManageOpen, setIsManageOpen] = useState(false);
   const [activeDemoProject, setActiveDemoProject] = useState<Project | null>(null);
@@ -43,9 +44,9 @@ export default function App() {
       return null;
     }
   });
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
 
-  // Global click listener for button sound effects
+  // Global click listener for button sound effects & shortcut for Owner Access
   useEffect(() => {
     const handleGlobalClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
@@ -58,8 +59,21 @@ export default function App() {
         playClickSound();
       }
     };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Secret Owner Hotkey: Ctrl + Shift + A or Cmd + Shift + A
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+        e.preventDefault();
+        setIsManageOpen((prev) => !prev);
+      }
+    };
+
     window.addEventListener('click', handleGlobalClick);
-    return () => window.removeEventListener('click', handleGlobalClick);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('click', handleGlobalClick);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
   const handleToggleSound = () => {
@@ -336,7 +350,11 @@ export default function App() {
       </main>
 
       {/* Footer with Back-to-Top */}
-      <Footer themeColor={themeColor} themeMode={themeMode} />
+      <Footer
+        themeColor={themeColor}
+        themeMode={themeMode}
+        onOpenManage={() => setIsManageOpen(true)}
+      />
 
       {/* Interactive Demo Sandbox Modal */}
       <ProjectDemoModal

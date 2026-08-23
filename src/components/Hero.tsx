@@ -231,26 +231,31 @@ export const Hero: React.FC<HeroProps> = ({
               </button>
             </div>
 
-            {/* Quick Metrics Bar */}
+            {/* Quick Metrics Bar with Separate Cards */}
             <div
               id="hero-quick-metrics"
-              className={`grid grid-cols-2 sm:grid-cols-4 gap-4 w-full p-5 rounded-2xl border backdrop-blur-sm ${
-                themeMode === 'dark'
-                  ? 'bg-white/5 border-white/10 text-white'
-                  : 'bg-white/60 border-slate-200/80 text-slate-900'
-              }`}
+              className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full"
             >
               {PERSONAL_INFO.stats.map((stat, idx) => (
-                <div key={idx} className="flex flex-col">
-                  <span className={`text-2xl sm:text-3xl font-extrabold font-mono ${themeConfig.heroHighlight}`}>
+                <div
+                  key={idx}
+                  className={`p-4 rounded-2xl border transition-all duration-300 hover:scale-[1.02] shadow-sm flex flex-col justify-between ${
+                    themeMode === 'dark'
+                      ? 'bg-white/[0.04] border-white/10 hover:border-white/25 hover:bg-white/[0.07] text-white'
+                      : 'bg-white border-slate-200/80 hover:border-slate-300 hover:shadow-md text-slate-900'
+                  }`}
+                >
+                  <span className={`text-2xl sm:text-3xl font-extrabold font-mono mb-1 ${themeConfig.heroHighlight}`}>
                     {stat.value}
                   </span>
-                  <span className={`text-xs font-semibold ${themeMode === 'dark' ? 'text-slate-300' : 'text-slate-700'}`}>
-                    {stat.label}
-                  </span>
-                  <span className={`text-[11px] truncate ${themeMode === 'dark' ? 'text-slate-400' : 'text-slate-500'}`}>
-                    {stat.sub}
-                  </span>
+                  <div>
+                    <span className={`block text-xs font-bold ${themeMode === 'dark' ? 'text-slate-200' : 'text-slate-800'}`}>
+                      {stat.label}
+                    </span>
+                    <span className={`block text-[11px] truncate ${themeMode === 'dark' ? 'text-slate-400' : 'text-slate-500'}`}>
+                      {stat.sub}
+                    </span>
+                  </div>
                 </div>
               ))}
             </div>
@@ -274,14 +279,10 @@ export const Hero: React.FC<HeroProps> = ({
                 className="absolute -inset-4 bg-gradient-to-tr from-cyan-500 via-purple-500 to-blue-500 rounded-[40px] blur-xl opacity-20 group-hover:opacity-40 transition-opacity"
               />
 
-              {/* Main Profile Card Container with Glassmorphic Border */}
+              {/* Main Profile Card Container (Boxless / Clean) */}
               <div
                 id="hero-profile-card"
-                className={`relative rounded-[32px] p-4 border backdrop-blur-xl transition-all duration-300 ${
-                  themeMode === 'dark'
-                    ? 'bg-white/5 border-white/20 shadow-2xl shadow-black/80'
-                    : 'bg-white/80 border-slate-200/90 shadow-2xl shadow-slate-300/60'
-                }`}
+                className="relative rounded-[32px] p-2 transition-all duration-300"
               >
                 {/* Card Header Tag */}
                 <div className="flex items-center justify-between mb-3 px-1">

@@ -2,14 +2,15 @@ import React from 'react';
 import { ThemeColor, ThemeMode } from '../types';
 import { getThemeConfig } from '../utils/themeStyles';
 import { PERSONAL_INFO } from '../data/portfolioData';
-import { ArrowUp, Heart, Code2, Sparkles, Terminal } from 'lucide-react';
+import { ArrowUp, Heart, Code2, Sparkles, Terminal, Lock } from 'lucide-react';
 
 interface FooterProps {
   themeColor: ThemeColor;
   themeMode: ThemeMode;
+  onOpenManage?: () => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ themeColor, themeMode }) => {
+export const Footer: React.FC<FooterProps> = ({ themeColor, themeMode, onOpenManage }) => {
   const themeConfig = getThemeConfig(themeColor);
 
   const scrollToTop = () => {
@@ -55,13 +56,26 @@ export const Footer: React.FC<FooterProps> = ({ themeColor, themeMode }) => {
               <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
               <span>using React, Canvas &amp; Tailwind</span>
             </p>
-            <p className="text-slate-500">
-              &copy; {new Date().getFullYear()} Kundan Kumar. All rights reserved.
+            <p className="text-slate-500 flex items-center justify-center gap-2">
+              <span>&copy; {new Date().getFullYear()} Kundan Kumar. All rights reserved.</span>
+              {onOpenManage && (
+                <>
+                  <span>•</span>
+                  <button
+                    onClick={onOpenManage}
+                    className="text-slate-500 hover:text-cyan-400 transition-colors inline-flex items-center gap-1 cursor-pointer"
+                    title="Owner Admin Access (Passcode Protected)"
+                  >
+                    <Lock className="w-3 h-3" />
+                    <span>Admin</span>
+                  </button>
+                </>
+              )}
             </p>
           </div>
 
-          {/* Right Back to Top Button */}
-          <div>
+          {/* Right Action Buttons */}
+          <div className="flex items-center gap-3">
             <button
               id="btn-back-to-top"
               onClick={scrollToTop}
@@ -80,3 +94,4 @@ export const Footer: React.FC<FooterProps> = ({ themeColor, themeMode }) => {
     </footer>
   );
 };
+
