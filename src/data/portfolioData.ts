@@ -118,28 +118,6 @@ export const PROJECTS_DATA: Project[] = [
       { label: 'Load Time', value: '<0.4s' },
     ],
   },
-  {
-    id: 'portfolio-website',
-    title: 'Kundan Kumar Portfolio',
-    subtitle: 'Ultra-Modern Developer Showcase & Canvas Engine',
-    description:
-      'This personal portfolio engineered with 60fps interactive HTML Canvas particles, glassmorphism design system, multi-palette theme presets, 3D tilt cards, and downloadable resume builder.',
-    image: kundanThumb,
-    tags: ['HTML5', 'CSS3', 'JavaScript', 'Canvas 2D', 'Responsive UI'],
-    featured: false,
-    demoType: 'portfolio',
-    liveUrl: '#',
-    githubUrl: 'https://github.com',
-    highlights: [
-      'Interactive Canvas physics with cursor gravity and touch particle trails',
-      'Instant color theme changer with 5 high-contrast cyber palettes',
-      'Fully responsive zero-dependency architecture for blazing fast delivery',
-    ],
-    metrics: [
-      { label: 'Animation FPS', value: '60 FPS' },
-      { label: 'Accessibility', value: '100%' },
-    ],
-  },
 ];
 
 export const SERVICES_DATA: Service[] = [
