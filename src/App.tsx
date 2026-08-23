@@ -15,6 +15,7 @@ import { ProjectDemoModal } from './components/ProjectDemoModal';
 import { ManagePortfolioModal } from './components/ManagePortfolioModal';
 import { getThemeConfig } from './utils/themeStyles';
 import { SKILLS_DATA, PROJECTS_DATA } from './data/portfolioData';
+import { playClickSound, isSoundEnabled, setSoundEnabled } from './utils/sound';
 import {
   subscribeToSkills,
   subscribeToProjects,
@@ -34,6 +35,7 @@ export default function App() {
   const [isResumeOpen, setIsResumeOpen] = useState(false);
   const [isManageOpen, setIsManageOpen] = useState(false);
   const [activeDemoProject, setActiveDemoProject] = useState<Project | null>(null);
+  const [soundEnabled, setSoundEnabledState] = useState<boolean>(() => isSoundEnabled());
   const [customPhoto, setCustomPhoto] = useState<string | null>(() => {
     try {
       return localStorage.getItem('kundan_portfolio_custom_photo_v1') || null;
@@ -42,6 +44,32 @@ export default function App() {
     }
   });
   const [isLoading, setIsLoading] = useState(true);
+
+  // Global click listener for button sound effects
+  useEffect(() => {
+    const handleGlobalClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (
+        target.closest('button') ||
+        target.closest('a') ||
+        target.tagName === 'BUTTON' ||
+        target.tagName === 'A'
+      ) {
+        playClickSound();
+      }
+    };
+    window.addEventListener('click', handleGlobalClick);
+    return () => window.removeEventListener('click', handleGlobalClick);
+  }, []);
+
+  const handleToggleSound = () => {
+    const nextState = !soundEnabled;
+    setSoundEnabledState(nextState);
+    setSoundEnabled(nextState);
+    if (nextState) {
+      playClickSound();
+    }
+  };
 
   // Save customPhoto to localStorage when updated
   useEffect(() => {
@@ -248,6 +276,8 @@ export default function App() {
         setThemeMode={setThemeMode}
         onOpenResume={() => setIsResumeOpen(true)}
         onOpenManage={() => setIsManageOpen(true)}
+        soundEnabled={soundEnabled}
+        onToggleSound={handleToggleSound}
       />
 
       {/* Content Stream */}

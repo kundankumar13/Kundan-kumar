@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ThemeColor, ThemeMode } from '../types';
 import { getThemeConfig } from '../utils/themeStyles';
 import { downloadResumeDocument } from '../utils/downloadResume';
-import { Sun, Moon, Menu, X, FileText, PlusCircle, Download } from 'lucide-react';
+import { Sun, Moon, Menu, X, FileText, PlusCircle, Download, Volume2, VolumeX } from 'lucide-react';
 
 interface NavbarProps {
   themeColor: ThemeColor;
@@ -11,6 +11,8 @@ interface NavbarProps {
   setThemeMode: (mode: ThemeMode) => void;
   onOpenResume: () => void;
   onOpenManage: () => void;
+  soundEnabled: boolean;
+  onToggleSound: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -19,6 +21,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   setThemeMode,
   onOpenResume,
   onOpenManage,
+  soundEnabled,
+  onToggleSound,
 }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
@@ -170,6 +174,21 @@ export const Navbar: React.FC<NavbarProps> = ({
               <PlusCircle className="w-3.5 h-3.5" />
               <span className="hidden lg:inline">+ Add / Manage</span>
               <span className="lg:hidden">+ Add</span>
+            </button>
+
+            {/* Sound Effects Toggle Button */}
+            <button
+              id="sound-toggle"
+              onClick={onToggleSound}
+              aria-label={soundEnabled ? 'Mute Button Click Sound' : 'Enable Button Click Sound'}
+              className={`p-1.5 sm:p-2 rounded-lg border transition-colors cursor-pointer ${
+                themeMode === 'dark'
+                  ? 'bg-white/5 border-white/10 text-cyan-400 hover:bg-white/10'
+                  : 'bg-slate-100 border-slate-200 text-cyan-700 hover:bg-slate-200'
+              }`}
+              title={soundEnabled ? 'Sound Enabled (Click to Mute)' : 'Sound Muted (Click to Enable)'}
+            >
+              {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4 text-slate-400" />}
             </button>
 
             {/* Dark/Light Mode Toggle */}

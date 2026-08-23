@@ -123,13 +123,13 @@ export const Hero: React.FC<HeroProps> = ({
             </div>
 
             {/* Greeting & Name */}
-            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[0.95] mb-4">
-              <span className={`block ${themeMode === 'dark' ? 'text-white' : 'text-slate-900'}`}>
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.05] mb-4">
+              <span className={`block mb-1 ${themeMode === 'dark' ? 'text-white' : 'text-slate-900'}`}>
                 Hi, I'm
               </span>
               <span
                 id="hero-name"
-                className="font-extrabold bg-clip-text text-transparent"
+                className="font-extrabold bg-clip-text text-transparent inline-block transition-transform duration-300 hover:scale-105 hover:rotate-1 cursor-pointer select-none"
                 style={{
                   backgroundImage: 'linear-gradient(135deg, rgba(6, 182, 212, 1) 0%, rgba(59, 130, 246, 1) 33%, rgba(168, 85, 247, 1) 66%, rgba(236, 72, 153, 1) 100%)',
                 }}
@@ -162,11 +162,11 @@ export const Hero: React.FC<HeroProps> = ({
             </p>
 
             {/* Hero Action Buttons */}
-            <div id="hero-actions" className="flex flex-wrap gap-4 w-full sm:w-auto mb-10">
+            <div id="hero-actions" className="flex flex-wrap gap-3 w-full sm:w-auto mb-10">
               <button
                 id="btn-view-projects"
                 onClick={scrollToProjects}
-                className={`flex-1 sm:flex-none flex items-center justify-center gap-2.5 px-8 py-4 rounded-xl font-bold text-sm transition-all duration-300 cursor-pointer shadow-lg shadow-cyan-500/20 hover:scale-105 active:scale-95 ${themeConfig.primaryButton}`}
+                className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all duration-300 cursor-pointer shadow-lg shadow-cyan-500/20 hover:scale-105 active:scale-95 ${themeConfig.primaryButton}`}
               >
                 <span>VIEW PROJECTS</span>
                 <ArrowRight className="w-4 h-4" />
@@ -175,7 +175,7 @@ export const Hero: React.FC<HeroProps> = ({
               <button
                 id="btn-download-resume"
                 onClick={onOpenResume}
-                className={`flex-1 sm:flex-none flex items-center justify-center gap-2.5 px-8 py-4 rounded-xl font-bold text-sm transition-all duration-300 cursor-pointer border backdrop-blur-sm hover:scale-105 active:scale-95 ${
+                className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all duration-300 cursor-pointer border backdrop-blur-sm hover:scale-105 active:scale-95 ${
                   themeMode === 'dark'
                     ? 'bg-white/5 border-white/10 text-white hover:bg-white/10'
                     : 'bg-white/80 border-slate-300 text-slate-900 hover:bg-slate-100'
@@ -188,7 +188,7 @@ export const Hero: React.FC<HeroProps> = ({
               <button
                 id="btn-contact-me"
                 onClick={scrollToContact}
-                className={`w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-4 rounded-xl font-bold text-sm transition-all duration-300 cursor-pointer border backdrop-blur-sm ${
+                className={`w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all duration-300 cursor-pointer border backdrop-blur-sm ${
                   themeMode === 'dark'
                     ? 'border-white/10 text-slate-300 hover:text-white hover:bg-white/10 bg-white/[0.03]'
                     : 'border-slate-200 text-slate-700 hover:text-slate-900 hover:border-slate-400 bg-slate-50/50'
