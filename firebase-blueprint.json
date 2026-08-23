@@ -1,0 +1,88 @@
+{
+  "entities": {
+    "skills": {
+      "title": "Skill",
+      "description": "Technical skills and proficiencies listed in the portfolio",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique skill identifier" },
+        "name": { "type": "string", "description": "Name of the skill" },
+        "category": { "type": "string", "enum": ["programming", "web", "ai", "tools"], "description": "Skill category" },
+        "level": { "type": "number", "description": "Proficiency percentage 0-100" },
+        "iconName": { "type": "string", "description": "Lucide icon name" },
+        "description": { "type": "string", "description": "Brief description of skill usage" },
+        "yearsOrExp": { "type": "string", "description": "Experience or proficiency level string" },
+        "badge": { "type": "string", "description": "Highlight badge tag" },
+        "highlight": { "type": "string", "description": "Key highlight statement" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "category", "level", "iconName", "description"]
+    },
+    "projects": {
+      "title": "Project",
+      "description": "Showcase portfolio projects created by Kundan Kumar",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique project identifier" },
+        "title": { "type": "string", "description": "Project title" },
+        "subtitle": { "type": "string", "description": "Brief tagline or subtitle" },
+        "category": { "type": "string", "enum": ["web", "ai", "programming", "mobile"], "description": "Category" },
+        "description": { "type": "string", "description": "Full description of project" },
+        "tags": { "type": "array", "items": { "type": "string" }, "description": "Technologies used" },
+        "featured": { "type": "boolean", "description": "Whether project is highlighted" },
+        "status": { "type": "string", "enum": ["Completed", "In Development", "Live"], "description": "Status" },
+        "liveUrl": { "type": "string", "description": "Live URL or demo link" },
+        "githubUrl": { "type": "string", "description": "Source code link" },
+        "color": { "type": "string", "description": "Accent color hex or class" },
+        "stars": { "type": "number", "description": "Rating/stars count" },
+        "interactiveType": { "type": "string", "description": "Simulator key" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "subtitle", "category", "description", "tags", "featured", "status"]
+    },
+    "messages": {
+      "title": "ContactMessage",
+      "description": "Messages sent through the contact form",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Sender name" },
+        "email": { "type": "string", "description": "Sender email" },
+        "subject": { "type": "string", "description": "Subject line" },
+        "message": { "type": "string", "description": "Message content" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["new", "read", "archived"] }
+      },
+      "required": ["name", "email", "message"]
+    }
+  },
+  "firestore": {
+    "skills": {
+      "/skills/{skillId}": {
+        "allow": {
+          "read": "true",
+          "write": "true"
+        }
+      }
+    },
+    "projects": {
+      "/projects/{projectId}": {
+        "allow": {
+          "read": "true",
+          "write": "true"
+        }
+      }
+    },
+    "messages": {
+      "/messages/{messageId}": {
+        "allow": {
+          "read": "true",
+          "create": "true",
+          "update": "true",
+          "delete": "true"
+        }
+      }
+    }
+  }
+}
