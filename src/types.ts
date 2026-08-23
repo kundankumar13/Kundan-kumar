@@ -48,5 +48,9 @@ export interface TimelineItem {
   skills: string[];
   badge: string;
   status: 'In Progress' | 'Completed' | 'Continuous';
+  score?: string;
+  coursework?: string[];
+  achievements?: string[];
+  semesterScores?: { semester: string; score: string; status?: string }[];
 }
 

@@ -21,7 +21,6 @@ interface HeroProps {
   themeMode: ThemeMode;
   onOpenResume: () => void;
   customProfilePhoto: string | null;
-  onUploadCustomPhoto: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
 export const Hero: React.FC<HeroProps> = ({
@@ -29,7 +28,6 @@ export const Hero: React.FC<HeroProps> = ({
   themeMode,
   onOpenResume,
   customProfilePhoto,
-  onUploadCustomPhoto,
 }) => {
   const themeConfig = getThemeConfig(themeColor);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -292,27 +290,6 @@ export const Hero: React.FC<HeroProps> = ({
                       Kundan Kumar • Portfolio
                     </span>
                   </div>
-                  
-                  {/* Photo upload toggle to let user upload or reset their photo */}
-                  <label
-                    htmlFor="photo-upload-input"
-                    title="Change or upload custom photo"
-                    className={`flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-xl border cursor-pointer transition-colors ${
-                      themeMode === 'dark'
-                        ? 'bg-white/10 border-white/15 text-slate-300 hover:text-white hover:bg-white/20'
-                        : 'bg-slate-100 border-slate-200 text-slate-700 hover:text-slate-900 hover:bg-slate-200'
-                    }`}
-                  >
-                    <Upload className="w-3 h-3" />
-                    <span>Photo</span>
-                    <input
-                      id="photo-upload-input"
-                      type="file"
-                      accept="image/*"
-                      onChange={onUploadCustomPhoto}
-                      className="hidden"
-                    />
-                  </label>
                 </div>
 
                 {/* Profile Photo Frame with 24px inner radius */}
@@ -326,7 +303,7 @@ export const Hero: React.FC<HeroProps> = ({
                   />
 
                   {/* Gradient overlay at bottom for crisp depth */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent flex items-end p-5">
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent flex items-end p-5 pointer-events-none">
                     <div>
                       <div className="text-sm font-semibold text-cyan-400">Kundan Kumar</div>
                       <div className="text-[10px] text-slate-400 uppercase tracking-widest font-mono">BCA 2nd Year Student • SVU</div>

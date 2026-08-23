@@ -170,16 +170,16 @@ export default function App() {
     return () => clearTimeout(timer);
   }, []);
 
-  const handleUploadPhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        if (event.target?.result) {
-          setCustomPhoto(event.target.result as string);
-        }
-      };
-      reader.readAsDataURL(file);
+  const handleSavePhoto = (photo: string | null) => {
+    setCustomPhoto(photo);
+    if (photo) {
+      try {
+        localStorage.setItem('kundan_portfolio_custom_photo_v1', photo);
+      } catch (e) {}
+    } else {
+      try {
+        localStorage.removeItem('kundan_portfolio_custom_photo_v1');
+      } catch (e) {}
     }
   };
 
@@ -302,7 +302,6 @@ export default function App() {
           themeMode={themeMode}
           onOpenResume={() => setIsResumeOpen(true)}
           customProfilePhoto={customPhoto}
-          onUploadCustomPhoto={handleUploadPhoto}
         />
 
         {/* 2. About Me with Bio, Animated Metrics & Live Terminal */}
@@ -380,6 +379,8 @@ export default function App() {
         themeMode={themeMode}
         skills={skills}
         projects={projects}
+        customProfilePhoto={customPhoto}
+        onSavePhoto={handleSavePhoto}
         onAddSkill={handleAddSkill}
         onUpdateSkill={handleUpdateSkill}
         onDeleteSkill={handleDeleteSkill}

@@ -1,8 +1,20 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ThemeColor, ThemeMode } from '../types';
 import { getThemeConfig } from '../utils/themeStyles';
 import { EDUCATION_TIMELINE } from '../data/portfolioData';
-import { GraduationCap, Sparkles, Calendar, MapPin, CheckCircle2 } from 'lucide-react';
+import {
+  GraduationCap,
+  Sparkles,
+  Calendar,
+  MapPin,
+  CheckCircle2,
+  BookOpen,
+  Award,
+  Trophy,
+  TrendingUp,
+  ChevronDown,
+  ChevronUp,
+} from 'lucide-react';
 
 interface EducationTimelineProps {
   themeColor: ThemeColor;
@@ -14,6 +26,14 @@ export const EducationTimeline: React.FC<EducationTimelineProps> = ({
   themeMode,
 }) => {
   const themeConfig = getThemeConfig(themeColor);
+  const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>({});
+
+  const toggleCard = (id: string) => {
+    setExpandedCards((prev) => ({
+      ...prev,
+      [id]: !prev[id],
+    }));
+  };
 
   return (
     <section id="education" className="py-24 relative z-10">
@@ -30,11 +50,11 @@ export const EducationTimeline: React.FC<EducationTimelineProps> = ({
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-4">
             Education &amp;{' '}
             <span className={`bg-gradient-to-r ${themeConfig.gradientText} bg-clip-text text-transparent`}>
-              Timeline
+              Academic Journey
             </span>
           </h2>
           <p className={`text-base sm:text-lg leading-relaxed ${themeMode === 'dark' ? 'text-slate-400' : 'text-slate-600'}`}>
-            Progressive academic coursework at Swami Vivekananda University Barrackpore alongside self-driven software specializations.
+            Undergraduate Computer Science studies at Swami Vivekanand Subharti University (SVU) paired with continuous practical software engineering.
           </p>
         </div>
 
@@ -70,70 +90,171 @@ export const EducationTimeline: React.FC<EducationTimelineProps> = ({
                   } gap-6 group`}
                 >
                   {/* Content Card (Half width on desktop) */}
-                  <div className="w-full sm:w-1/2 pl-10 sm:pl-0">
+                  <div className="w-full sm:w-1/2 pl-11 sm:pl-0">
                     <div
-                      className={`p-6 sm:p-7 rounded-3xl border backdrop-blur-xl transition-all duration-300 hover:scale-[1.02] ${
+                      className={`p-5 sm:p-7 rounded-3xl border backdrop-blur-xl transition-all duration-300 hover:scale-[1.01] flex flex-col min-h-[240px] sm:min-h-[250px] ${
                         themeMode === 'dark'
                           ? 'bg-white/[0.03] border-white/10 hover:border-cyan-500/40 shadow-xl shadow-black/40'
                           : 'bg-white/80 border-slate-200 hover:border-slate-300 shadow-xl shadow-slate-200/50'
                       } ${isEven ? 'sm:mr-6' : 'sm:ml-6'}`}
                     >
-                      {/* Top Badges */}
-                      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <span
-                          className={`text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${
-                            item.status === 'In Progress'
-                              ? 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30'
-                              : 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30'
-                          }`}
-                        >
-                          ● {item.badge}
-                        </span>
+                      <div className="flex-grow flex flex-col">
+                        {/* Top Badges */}
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                          <span
+                            className="text-[10px] sm:text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full border bg-cyan-500/10 text-cyan-400 border-cyan-500/30"
+                          >
+                            ● {item.badge}
+                          </span>
 
-                        <span className="flex items-center gap-1 text-xs font-mono text-slate-400">
-                          <Calendar className="w-3.5 h-3.5" />
-                          <span>{item.period}</span>
-                        </span>
-                      </div>
+                          <span className="flex items-center gap-1 text-[10px] sm:text-xs font-mono text-slate-400">
+                            <Calendar className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                            <span>{item.period}</span>
+                          </span>
+                        </div>
 
-                      {/* Main Title */}
-                      <h3 className={`text-lg sm:text-xl font-bold mb-1 ${themeMode === 'dark' ? 'text-white' : 'text-slate-900'}`}>
-                        {item.title}
-                      </h3>
+                        {/* Main Title */}
+                        <h3 className={`text-base sm:text-xl font-bold mb-1.5 sm:mb-2 ${themeMode === 'dark' ? 'text-white' : 'text-slate-900'}`}>
+                          {item.title}
+                        </h3>
 
-                      {/* Institution & Location */}
-                      <div className="flex items-center gap-2 text-xs font-mono text-cyan-400 mb-4">
-                        <span>{item.institution}</span>
-                        {item.location && (
-                          <>
-                            <span className="text-slate-600">•</span>
-                            <span className="text-slate-400 flex items-center gap-1">
-                              <MapPin className="w-3 h-3" />
-                              {item.location}
-                            </span>
-                          </>
+                        {/* Institution & Location */}
+                        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono text-cyan-400 mb-3 sm:mb-4">
+                          <span className="font-semibold">{item.institution}</span>
+                          {item.location && (
+                            <>
+                              <span className="text-slate-600 hidden sm:inline">•</span>
+                              <span className="text-slate-400 flex items-center gap-1">
+                                <MapPin className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+                                {item.location}
+                              </span>
+                            </>
+                          )}
+                        </div>
+
+                        {/* Overall Cumulative Score / Distinction if any */}
+                        {item.score && (
+                          <div className="mb-4 inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 text-[10px] sm:text-xs font-mono font-bold w-fit">
+                            <Trophy className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400" />
+                            <span>{item.score}</span>
+                          </div>
                         )}
                       </div>
 
-                      {/* Description */}
-                      <p className={`text-xs sm:text-sm leading-relaxed mb-5 ${themeMode === 'dark' ? 'text-slate-300' : 'text-slate-600'}`}>
-                        {item.description}
-                      </p>
+                      {/* Expandable Details Section - Pushed to bottom */}
+                      <div className="mt-2 sm:mt-4 pt-4 border-t border-slate-200/50 dark:border-white/10">
+                        <button
+                          onClick={() => toggleCard(item.id)}
+                          className={`flex items-center justify-between w-full text-[11px] sm:text-xs font-mono font-bold transition-colors ${
+                            themeMode === 'dark' ? 'text-cyan-400 hover:text-cyan-300' : 'text-cyan-600 hover:text-cyan-700'
+                          }`}
+                        >
+                          {expandedCards[item.id] ? (
+                            <>
+                              <span>Hide Details</span>
+                              <ChevronUp className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                            </>
+                          ) : (
+                            <>
+                              <span>View Academic Details</span>
+                              <ChevronDown className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                            </>
+                          )}
+                        </button>
 
-                      {/* Course / Skill Badges */}
-                      <div className="flex flex-wrap gap-1.5 pt-3 border-t border-white/10">
-                        {item.skills.map((skill, sIdx) => (
-                          <span
-                            key={sIdx}
-                            className={`text-[10px] font-mono px-2 py-0.5 rounded-md border ${
-                              themeMode === 'dark'
-                                ? 'bg-white/5 border-white/10 text-slate-300'
-                                : 'bg-slate-100 border-slate-200 text-slate-600'
-                            }`}
-                          >
-                            {skill}
-                          </span>
-                        ))}
+                        <div className={`overflow-hidden transition-all duration-300 ease-in-out ${expandedCards[item.id] ? 'max-h-[1000px] opacity-100' : 'max-h-0 opacity-0'}`}>
+                          <div className="mt-5 space-y-5">
+                            
+                            {/* Description */}
+                            <p className={`text-xs sm:text-sm leading-relaxed ${themeMode === 'dark' ? 'text-slate-300' : 'text-slate-600'}`}>
+                              {item.description}
+                            </p>
+
+                            {/* Course / Skill Badges */}
+                            <div className="flex flex-wrap gap-1.5 pt-2">
+                              {item.skills.map((skill, sIdx) => (
+                                <span
+                                  key={sIdx}
+                                  className={`text-[10px] font-mono px-2 py-0.5 rounded-md border ${
+                                    themeMode === 'dark'
+                                      ? 'bg-white/5 border-white/10 text-slate-300'
+                                      : 'bg-slate-100 border-slate-200 text-slate-600'
+                                  }`}
+                                >
+                                  {skill}
+                                </span>
+                              ))}
+                            </div>
+
+                            {/* Semester Scores Matrix */}
+                            {item.semesterScores && item.semesterScores.length > 0 && (
+                              <div className="p-3.5 rounded-2xl bg-white/[0.02] border border-white/10 mt-4">
+                                <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-slate-300 mb-2.5">
+                                  <TrendingUp className="w-3.5 h-3.5 text-cyan-400" />
+                                  <span>Semester Breakdown &amp; Performance:</span>
+                                </div>
+                                <div className="grid grid-cols-2 gap-2">
+                                  {item.semesterScores.map((sem, sIdx) => (
+                                    <div
+                                      key={sIdx}
+                                      className={`p-2 rounded-xl border text-[11px] font-mono flex flex-col ${
+                                        themeMode === 'dark'
+                                          ? 'bg-black/30 border-white/5 text-slate-300'
+                                          : 'bg-white border-slate-200 text-slate-700'
+                                      }`}
+                                    >
+                                      <span className="text-slate-400 text-[10px]">{sem.semester}</span>
+                                      <span className="font-bold text-cyan-400">{sem.score}</span>
+                                      {sem.status && (
+                                        <span className="text-[9px] text-slate-500">{sem.status}</span>
+                                      )}
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+
+                            {/* Key Coursework Section */}
+                            {item.coursework && item.coursework.length > 0 && (
+                              <div className="pt-3 border-t border-white/10">
+                                <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-slate-300 mb-2">
+                                  <BookOpen className="w-3.5 h-3.5 text-cyan-400" />
+                                  <span>Key Coursework:</span>
+                                </div>
+                                <ul className="space-y-1 text-xs text-slate-400 font-sans">
+                                  {item.coursework.map((course, cIdx) => (
+                                    <li key={cIdx} className="flex items-start gap-1.5">
+                                      <span className="text-cyan-400 text-[10px] mt-0.5">•</span>
+                                      <span className={themeMode === 'dark' ? 'text-slate-300' : 'text-slate-700'}>
+                                        {course}
+                                      </span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+
+                            {/* Academic Achievements / Highlights */}
+                            {item.achievements && item.achievements.length > 0 && (
+                              <div className="pt-3 border-t border-white/10">
+                                <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-slate-300 mb-2">
+                                  <Award className="w-3.5 h-3.5 text-amber-400" />
+                                  <span>Achievements &amp; Academic Honors:</span>
+                                </div>
+                                <ul className="space-y-1 text-xs text-slate-400 font-sans">
+                                  {item.achievements.map((ach, aIdx) => (
+                                    <li key={aIdx} className="flex items-start gap-1.5">
+                                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                                      <span className={themeMode === 'dark' ? 'text-slate-300' : 'text-slate-700'}>
+                                        {ach}
+                                      </span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -141,13 +262,13 @@ export const EducationTimeline: React.FC<EducationTimelineProps> = ({
                   {/* Center Node Indicator */}
                   <div className="absolute left-4 sm:left-1/2 -translate-x-1/2 top-6 flex items-center justify-center">
                     <div
-                      className={`w-8 h-8 rounded-full border-4 transition-transform duration-300 group-hover:scale-125 flex items-center justify-center shadow-lg ${
+                      className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full border-[3px] sm:border-4 transition-transform duration-300 group-hover:scale-125 flex items-center justify-center shadow-lg ${
                         themeMode === 'dark'
                           ? 'bg-slate-950 border-cyan-400 shadow-cyan-500/50'
                           : 'bg-white border-cyan-600 shadow-cyan-200'
                       }`}
                     >
-                      <div className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse" />
+                      <div className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-cyan-400 animate-pulse" />
                     </div>
                   </div>
 

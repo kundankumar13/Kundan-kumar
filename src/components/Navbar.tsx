@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ThemeColor, ThemeMode } from '../types';
 import { getThemeConfig } from '../utils/themeStyles';
-import { downloadResumeDocument } from '../utils/downloadResume';
+import { downloadResumePDF } from '../utils/downloadResume';
 import { checkIsOwnerAuthenticated } from '../services/ownerAuth';
 import {
   Sun,
@@ -244,12 +244,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="flex items-center">
               <button
                 id="nav-download-resume-btn"
-                onClick={downloadResumeDocument}
-                title="Download Kundan Kumar's Resume"
+                onClick={() => downloadResumePDF()}
+                title="Download Kundan Kumar's ATS Resume (PDF)"
                 className={`flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer shadow-md hover:scale-105 whitespace-nowrap ${themeConfig.primaryButton}`}
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>Resume</span>
+                <span>Resume PDF</span>
               </button>
 
               <button
@@ -313,7 +313,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   onClick={() => {
                     setMobileMenuOpen(false);
-                    downloadResumeDocument();
+                    downloadResumePDF();
                   }}
                   className={`flex-1 py-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 shadow-md ${themeConfig.primaryButton}`}
                 >
