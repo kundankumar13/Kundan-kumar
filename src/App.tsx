@@ -34,8 +34,23 @@ export default function App() {
   const [isResumeOpen, setIsResumeOpen] = useState(false);
   const [isManageOpen, setIsManageOpen] = useState(false);
   const [activeDemoProject, setActiveDemoProject] = useState<Project | null>(null);
-  const [customPhoto, setCustomPhoto] = useState<string | null>(null);
+  const [customPhoto, setCustomPhoto] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem('kundan_portfolio_custom_photo_v1') || null;
+    } catch (e) {
+      return null;
+    }
+  });
   const [isLoading, setIsLoading] = useState(true);
+
+  // Save customPhoto to localStorage when updated
+  useEffect(() => {
+    if (customPhoto) {
+      try {
+        localStorage.setItem('kundan_portfolio_custom_photo_v1', customPhoto);
+      } catch (e) {}
+    }
+  }, [customPhoto]);
 
   // Dynamic state for Skills & Projects initialized with fallback & cloud sync
   const [skills, setSkills] = useState<Skill[]>(() => {
