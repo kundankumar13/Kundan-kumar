@@ -122,7 +122,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             className="flex items-center gap-2.5 text-left group cursor-pointer focus:outline-none flex-shrink-0"
           >
             <div
-              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center font-mono font-bold text-base sm:text-lg transition-transform duration-300 group-hover:scale-105 ${
+              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl hover-spin-border flex items-center justify-center font-mono font-bold text-base sm:text-lg transition-transform duration-300 group-hover:scale-105 ${
                 themeMode === 'dark'
                   ? 'bg-white/10 border border-white/15 text-white shadow-inner'
                   : 'bg-slate-100 border border-slate-300 text-slate-900 shadow-sm'
@@ -154,7 +154,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
 
           {/* Desktop Clean Navigation Links: Home, About, Project, Skills, Contact */}
-          <nav className={`hidden md:flex items-center gap-1 lg:gap-1.5 px-2.5 py-1 rounded-xl backdrop-blur-md border ${
+          <nav className={`hidden md:flex items-center gap-1 lg:gap-1.5 px-2.5 py-1 rounded-xl hover-spin-border backdrop-blur-md border ${
             themeMode === 'dark'
               ? 'bg-white/[0.04] border-white/10 shadow-inner'
               : 'bg-slate-100/80 border-slate-200 shadow-sm'
@@ -166,7 +166,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   key={item.id}
                   id={`nav-link-${item.id}`}
                   onClick={() => scrollToSection(item.id)}
-                  className={`px-3 lg:px-3.5 py-1.5 rounded-lg text-xs lg:text-sm font-medium transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                  className={`px-3 lg:px-3.5 py-1.5 rounded-lg hover-spin-border text-xs lg:text-sm font-medium transition-all duration-200 cursor-pointer whitespace-nowrap ${
                     isActive
                       ? `${themeConfig.badgeBg} font-semibold shadow-sm`
                       : themeMode === 'dark'
@@ -187,7 +187,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               id="nav-manage-portfolio-btn"
               onClick={onOpenManage}
               title={isOwner ? "Owner Mode Active: Click to Manage Skills, Projects, Roles & Inbox" : "Owner Login: Kundan Kumar Admin Access"}
-              className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-all duration-200 cursor-pointer border ${
+              className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg hover-spin-border text-xs font-mono font-bold transition-all duration-200 cursor-pointer border ${
                 isOwner
                   ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25 shadow-sm shadow-emerald-500/10'
                   : themeMode === 'dark'
@@ -215,7 +215,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               id="sound-toggle"
               onClick={onToggleSound}
               aria-label={soundEnabled ? 'Mute Button Click Sound' : 'Enable Button Click Sound'}
-              className={`p-1.5 sm:p-2 rounded-lg border transition-colors cursor-pointer ${
+              className={`p-1.5 sm:p-2 rounded-lg hover-spin-border border transition-colors cursor-pointer ${
                 themeMode === 'dark'
                   ? 'bg-white/5 border-white/10 text-cyan-400 hover:bg-white/10'
                   : 'bg-slate-100 border-slate-200 text-cyan-700 hover:bg-slate-200'
@@ -230,7 +230,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               id="theme-mode-toggle"
               onClick={toggleThemeMode}
               aria-label="Toggle Light/Dark Mode"
-              className={`p-1.5 sm:p-2 rounded-lg border transition-colors cursor-pointer ${
+              className={`p-1.5 sm:p-2 rounded-lg hover-spin-border border transition-colors cursor-pointer ${
                 themeMode === 'dark'
                   ? 'bg-white/5 border-white/10 text-amber-400 hover:bg-white/10'
                   : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
@@ -246,7 +246,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 id="nav-download-resume-btn"
                 onClick={() => downloadResumePDF()}
                 title="Download Kundan Kumar's ATS Resume (PDF)"
-                className={`flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer shadow-md hover:scale-105 whitespace-nowrap ${themeConfig.primaryButton}`}
+                className={`flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg hover-spin-border text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer shadow-md hover:scale-105 whitespace-nowrap ${themeConfig.primaryButton}`}
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Resume PDF</span>
@@ -256,7 +256,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 id="nav-preview-resume-btn"
                 onClick={onOpenResume}
                 title="Preview Interactive Resume"
-                className={`hidden md:flex ml-1 p-1.5 rounded-lg border transition-colors cursor-pointer ${
+                className={`hidden md:flex ml-1 p-1.5 rounded-lg hover-spin-border border transition-colors cursor-pointer ${
                   themeMode === 'dark'
                     ? 'bg-white/5 border-white/10 text-slate-300 hover:text-white hover:bg-white/10'
                     : 'bg-slate-100 border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-200'
@@ -270,7 +270,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               id="mobile-menu-trigger"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className={`p-1.5 sm:p-2 rounded-lg border md:hidden cursor-pointer ${
+              className={`p-1.5 sm:p-2 rounded-lg hover-spin-border border md:hidden cursor-pointer ${
                 themeMode === 'dark'
                   ? 'bg-slate-900 border-slate-800 text-white'
                   : 'bg-slate-100 border-slate-200 text-slate-900'
@@ -298,7 +298,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 key={item.id}
                 onClick={() => scrollToSection(item.id)}
-                className={`py-3 px-4.5 rounded-xl text-left font-medium transition-colors ${
+                className={`py-3 px-4.5 rounded-xl hover-spin-border text-left font-medium transition-colors ${
                   activeSection === item.id
                     ? `${themeConfig.badgeBg} font-bold`
                     : 'text-slate-400 hover:text-white'
@@ -315,7 +315,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     setMobileMenuOpen(false);
                     downloadResumePDF();
                   }}
-                  className={`flex-1 py-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 shadow-md ${themeConfig.primaryButton}`}
+                  className={`flex-1 py-3 rounded-xl hover-spin-border font-bold text-xs flex items-center justify-center gap-2 shadow-md ${themeConfig.primaryButton}`}
                 >
                   <Download className="w-4 h-4" />
                   <span>Download CV (PDF)</span>
@@ -326,7 +326,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     setMobileMenuOpen(false);
                     onOpenResume();
                   }}
-                  className="px-4 py-3 rounded-xl border border-white/15 bg-white/5 text-slate-300 font-bold text-xs flex items-center justify-center gap-1.5"
+                  className="px-4 py-3 rounded-xl hover-spin-border border border-white/15 bg-white/5 text-slate-300 font-bold text-xs flex items-center justify-center gap-1.5"
                   title="View Resume"
                 >
                   <FileText className="w-4 h-4" />
@@ -339,7 +339,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   setMobileMenuOpen(false);
                   onOpenManage();
                 }}
-                className={`w-full py-2.5 rounded-xl border font-bold text-xs font-mono flex items-center justify-center gap-2 ${
+                className={`w-full py-2.5 rounded-xl hover-spin-border border font-bold text-xs font-mono flex items-center justify-center gap-2 ${
                   isOwner
                     ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
                     : 'border-cyan-500/30 bg-cyan-500/10 text-cyan-300'

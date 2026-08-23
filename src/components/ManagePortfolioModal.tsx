@@ -86,7 +86,6 @@ export const ManagePortfolioModal: React.FC<ManagePortfolioModalProps> = ({
   onDeleteProject,
   onResetToDefaults,
 }) => {
-  if (!isOpen) return null;
   const themeConfig = getThemeConfig(themeColor);
 
   // Owner Authentication State
@@ -140,7 +139,9 @@ export const ManagePortfolioModal: React.FC<ManagePortfolioModalProps> = ({
     const unsubMsgs = subscribeToMessages((msgs) => {
       setMessages(msgs);
     });
-    return () => unsubMsgs();
+
+
+  return () => unsubMsgs();
   }, [isOwnerAuth]);
 
   // Handle Owner Login
@@ -495,6 +496,8 @@ export const ManagePortfolioModal: React.FC<ManagePortfolioModalProps> = ({
   };
 
   const unreadMessagesCount = messages.filter((m) => m.status === 'new').length;
+
+  if (!isOpen) return null;
 
   return (
     <div

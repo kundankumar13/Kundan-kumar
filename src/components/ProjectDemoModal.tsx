@@ -23,7 +23,6 @@ export const ProjectDemoModal: React.FC<ProjectDemoModalProps> = ({
   themeColor,
   themeMode,
 }) => {
-  if (!project) return null;
   const themeConfig = getThemeConfig(themeColor);
 
   // --- 1. E-COMMERCE DEMO STATE ---
@@ -50,6 +49,8 @@ export const ProjectDemoModal: React.FC<ProjectDemoModalProps> = ({
       setIsGenerating(false);
     }, 1000);
   };
+
+  if (!project) return null;
 
   return (
     <div

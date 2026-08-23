@@ -62,3 +62,40 @@
   animation: floatGlow 6s ease-in-out infinite;
 }
 
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes spin-border {
+  to {
+    --angle: 360deg;
+  }
+}
+
+.hover-spin-border {
+  position: relative;
+}
+
+.hover-spin-border::after {
+  content: "";
+  position: absolute;
+  inset: -1px; 
+  border-radius: inherit;
+  padding: 2px; 
+  background: conic-gradient(from var(--angle), transparent 60%, #f97316 85%, transparent 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  animation: spin-border 2s linear infinite;
+  z-index: 10;
+}
+
+.hover-spin-border:hover::after {
+  opacity: 1;
+}
+

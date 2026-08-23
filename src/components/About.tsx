@@ -80,10 +80,10 @@ export const About: React.FC<AboutProps> = ({ themeColor, themeMode, onOpenResum
             {/* Primary Bio Card */}
             <div
               id="about-bio-card"
-              className={`p-6 sm:p-8 rounded-3xl border backdrop-blur-xl transition-all duration-300 ${
+              className={`p-6 sm:p-8 rounded-3xl border hover-spin-border backdrop-blur-xl transition-all duration-300 ${
                 themeMode === 'dark'
-                  ? 'bg-white/[0.03] border-white/10 hover:border-white/20 shadow-xl shadow-black/40'
-                  : 'bg-white/70 border-slate-200 shadow-xl shadow-slate-200/50'
+                  ? 'bg-white/[0.03] border-[rgba(34,211,238,0.25)] hover:border-[rgba(34,211,238,0.6)] shadow-[0_0_15px_rgba(34,211,238,0.1)] hover:shadow-[0_0_25px_rgba(34,211,238,0.25)]'
+                  : 'bg-white/90 border-[rgba(14,165,233,0.25)] hover:border-[rgba(14,165,233,0.6)] shadow-[0_0_15px_rgba(14,165,233,0.1)] hover:shadow-[0_0_25px_rgba(14,165,233,0.25)]'
               }`}
             >
               <h3 className={`text-xl font-bold mb-4 flex items-center gap-2.5 ${themeMode === 'dark' ? 'text-white' : 'text-slate-900'}`}>
@@ -139,10 +139,10 @@ export const About: React.FC<AboutProps> = ({ themeColor, themeMode, onOpenResum
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <div
                 id="stat-bca-year"
-                className={`p-5 rounded-2xl border text-center transition-all duration-300 hover:scale-105 ${
+                className={`p-5 rounded-2xl border hover-spin-border text-center transition-all duration-300 hover:scale-105 ${
                   themeMode === 'dark'
-                    ? 'bg-white/[0.04] border-white/10 text-white'
-                    : 'bg-white/80 border-slate-200 text-slate-900'
+                    ? 'bg-white/[0.04] border-[rgba(34,211,238,0.25)] hover:border-[rgba(34,211,238,0.6)] shadow-[0_0_15px_rgba(34,211,238,0.1)] hover:shadow-[0_0_25px_rgba(34,211,238,0.25)] text-white'
+                    : 'bg-white/90 border-[rgba(14,165,233,0.25)] hover:border-[rgba(14,165,233,0.6)] shadow-[0_0_15px_rgba(14,165,233,0.1)] hover:shadow-[0_0_25px_rgba(14,165,233,0.25)] text-slate-900'
                 }`}
               >
                 <div className={`text-2xl sm:text-3xl font-extrabold font-mono mb-1 ${themeConfig.heroHighlight}`}>
@@ -154,10 +154,10 @@ export const About: React.FC<AboutProps> = ({ themeColor, themeMode, onOpenResum
 
               <div
                 id="stat-technologies"
-                className={`p-5 rounded-2xl border text-center transition-all duration-300 hover:scale-105 ${
+                className={`p-5 rounded-2xl border hover-spin-border text-center transition-all duration-300 hover:scale-105 ${
                   themeMode === 'dark'
-                    ? 'bg-white/[0.04] border-white/10 text-white'
-                    : 'bg-white/80 border-slate-200 text-slate-900'
+                    ? 'bg-white/[0.04] border-[rgba(34,211,238,0.25)] hover:border-[rgba(34,211,238,0.6)] shadow-[0_0_15px_rgba(34,211,238,0.1)] hover:shadow-[0_0_25px_rgba(34,211,238,0.25)] text-white'
+                    : 'bg-white/90 border-[rgba(14,165,233,0.25)] hover:border-[rgba(14,165,233,0.6)] shadow-[0_0_15px_rgba(14,165,233,0.1)] hover:shadow-[0_0_25px_rgba(14,165,233,0.25)] text-slate-900'
                 }`}
               >
                 <div className={`text-2xl sm:text-3xl font-extrabold font-mono mb-1 ${themeConfig.heroHighlight}`}>
@@ -169,10 +169,10 @@ export const About: React.FC<AboutProps> = ({ themeColor, themeMode, onOpenResum
 
               <div
                 id="stat-projects"
-                className={`p-5 rounded-2xl border text-center transition-all duration-300 hover:scale-105 ${
+                className={`p-5 rounded-2xl border hover-spin-border text-center transition-all duration-300 hover:scale-105 ${
                   themeMode === 'dark'
-                    ? 'bg-white/[0.04] border-white/10 text-white'
-                    : 'bg-white/80 border-slate-200 text-slate-900'
+                    ? 'bg-white/[0.04] border-[rgba(34,211,238,0.25)] hover:border-[rgba(34,211,238,0.6)] shadow-[0_0_15px_rgba(34,211,238,0.1)] hover:shadow-[0_0_25px_rgba(34,211,238,0.25)] text-white'
+                    : 'bg-white/90 border-[rgba(14,165,233,0.25)] hover:border-[rgba(14,165,233,0.6)] shadow-[0_0_15px_rgba(14,165,233,0.1)] hover:shadow-[0_0_25px_rgba(14,165,233,0.25)] text-slate-900'
                 }`}
               >
                 <div className={`text-2xl sm:text-3xl font-extrabold font-mono mb-1 ${themeConfig.heroHighlight}`}>
@@ -184,10 +184,10 @@ export const About: React.FC<AboutProps> = ({ themeColor, themeMode, onOpenResum
 
               <div
                 id="stat-passion"
-                className={`p-5 rounded-2xl border text-center transition-all duration-300 hover:scale-105 ${
+                className={`p-5 rounded-2xl border hover-spin-border text-center transition-all duration-300 hover:scale-105 ${
                   themeMode === 'dark'
-                    ? 'bg-white/[0.04] border-white/10 text-white'
-                    : 'bg-white/80 border-slate-200 text-slate-900'
+                    ? 'bg-white/[0.04] border-[rgba(34,211,238,0.25)] hover:border-[rgba(34,211,238,0.6)] shadow-[0_0_15px_rgba(34,211,238,0.1)] hover:shadow-[0_0_25px_rgba(34,211,238,0.25)] text-white'
+                    : 'bg-white/90 border-[rgba(14,165,233,0.25)] hover:border-[rgba(14,165,233,0.6)] shadow-[0_0_15px_rgba(14,165,233,0.1)] hover:shadow-[0_0_25px_rgba(14,165,233,0.25)] text-slate-900'
                 }`}
               >
                 <div className={`text-2xl sm:text-3xl font-extrabold font-mono mb-1 text-rose-400`}>
@@ -206,7 +206,7 @@ export const About: React.FC<AboutProps> = ({ themeColor, themeMode, onOpenResum
             {/* Terminal Window */}
             <div
               id="about-interactive-terminal"
-              className={`rounded-3xl border overflow-hidden backdrop-blur-xl shadow-2xl transition-all duration-300 ${
+              className={`rounded-3xl border overflow-hidden hover-spin-border backdrop-blur-xl shadow-2xl transition-all duration-300 ${
                 themeMode === 'dark'
                   ? 'bg-[#020617]/90 border-white/10 shadow-black/80'
                   : 'bg-slate-900 text-white border-slate-700 shadow-slate-400/30'
@@ -281,9 +281,9 @@ export const About: React.FC<AboutProps> = ({ themeColor, themeMode, onOpenResum
 
             {/* Quick Resume CTA card */}
             <div
-              className={`p-5 rounded-3xl border flex items-center justify-between ${
+              className={`p-5 rounded-3xl border hover-spin-border flex items-center justify-between ${
                 themeMode === 'dark'
-                  ? 'bg-white/[0.03] border-white/10'
+                  ? 'bg-white/[0.03] border-[rgba(34,211,238,0.25)] hover:border-[rgba(34,211,238,0.6)] shadow-[0_0_15px_rgba(34,211,238,0.1)] hover:shadow-[0_0_25px_rgba(34,211,238,0.25)]'
                   : 'bg-gradient-to-r from-slate-50 to-white border-slate-200'
               }`}
             >

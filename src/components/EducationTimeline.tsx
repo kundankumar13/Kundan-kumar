@@ -92,10 +92,10 @@ export const EducationTimeline: React.FC<EducationTimelineProps> = ({
                   {/* Content Card (Half width on desktop) */}
                   <div className="w-full sm:w-1/2 pl-11 sm:pl-0">
                     <div
-                      className={`p-5 sm:p-7 rounded-3xl border backdrop-blur-xl transition-all duration-300 hover:scale-[1.01] flex flex-col min-h-[240px] sm:min-h-[250px] ${
+                      className={`p-5 sm:p-7 rounded-3xl border hover-spin-border backdrop-blur-xl transition-all duration-300 hover:scale-[1.01] flex flex-col min-h-[240px] sm:min-h-[250px] ${
                         themeMode === 'dark'
-                          ? 'bg-white/[0.03] border-white/10 hover:border-cyan-500/40 shadow-xl shadow-black/40'
-                          : 'bg-white/80 border-slate-200 hover:border-slate-300 shadow-xl shadow-slate-200/50'
+                          ? 'bg-white/[0.03] border-[rgba(34,211,238,0.25)] hover:border-[rgba(34,211,238,0.6)] shadow-[0_0_15px_rgba(34,211,238,0.1)] hover:shadow-[0_0_25px_rgba(34,211,238,0.25)]'
+                          : 'bg-white/90 border-[rgba(14,165,233,0.25)] hover:border-[rgba(14,165,233,0.6)] shadow-[0_0_15px_rgba(14,165,233,0.1)] hover:shadow-[0_0_25px_rgba(14,165,233,0.25)]'
                       } ${isEven ? 'sm:mr-6' : 'sm:ml-6'}`}
                     >
                       <div className="flex-grow flex flex-col">

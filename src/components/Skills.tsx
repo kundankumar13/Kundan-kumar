@@ -121,10 +121,10 @@ export const Skills: React.FC<SkillsProps> = ({
             <div
               key={skill.id}
               id={`skill-card-${skill.id}`}
-              className={`group p-6 sm:p-7 rounded-3xl border backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 ${
+              className={`group p-6 sm:p-7 rounded-3xl border hover-spin-border backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 ${
                 themeMode === 'dark'
-                  ? 'bg-white/[0.03] border-white/10 hover:border-cyan-500/40 shadow-xl shadow-black/40'
-                  : 'bg-white/80 border-slate-200/90 hover:border-slate-300 shadow-xl shadow-slate-200/50'
+                  ? 'bg-white/[0.03] border-[rgba(34,211,238,0.25)] hover:border-[rgba(34,211,238,0.6)] shadow-[0_0_15px_rgba(34,211,238,0.1)] hover:shadow-[0_0_25px_rgba(34,211,238,0.25)]'
+                  : 'bg-white/90 border-[rgba(14,165,233,0.25)] hover:border-[rgba(14,165,233,0.6)] shadow-[0_0_15px_rgba(14,165,233,0.1)] hover:shadow-[0_0_25px_rgba(14,165,233,0.25)]'
               }`}
             >
               {/* Card Top: Icon, Name & Percentage */}

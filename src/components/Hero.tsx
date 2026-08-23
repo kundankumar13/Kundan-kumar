@@ -140,7 +140,7 @@ export const Hero: React.FC<HeroProps> = ({
             {/* Top Status Pill */}
             <div
               id="hero-status-pill"
-              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono font-medium mb-6 backdrop-blur-md border ${
+              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full hover-spin-border text-xs font-mono font-medium mb-6 backdrop-blur-md border ${
                 themeMode === 'dark'
                   ? 'bg-white/5 border-white/10 text-cyan-400'
                   : 'bg-white/80 border-slate-200 text-slate-700'
@@ -196,7 +196,7 @@ export const Hero: React.FC<HeroProps> = ({
               <button
                 id="btn-view-projects"
                 onClick={scrollToProjects}
-                className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all duration-300 cursor-pointer shadow-lg shadow-cyan-500/20 hover:scale-105 active:scale-95 ${themeConfig.primaryButton}`}
+                className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-6 py-3 rounded-xl hover-spin-border font-bold text-xs sm:text-sm transition-all duration-300 cursor-pointer shadow-lg shadow-cyan-500/20 hover:scale-105 active:scale-95 ${themeConfig.primaryButton}`}
               >
                 <span>VIEW PROJECTS</span>
                 <ArrowRight className="w-4 h-4" />
@@ -205,7 +205,7 @@ export const Hero: React.FC<HeroProps> = ({
               <button
                 id="btn-download-resume"
                 onClick={onOpenResume}
-                className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all duration-300 cursor-pointer border backdrop-blur-sm hover:scale-105 active:scale-95 ${
+                className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-6 py-3 rounded-xl hover-spin-border font-bold text-xs sm:text-sm transition-all duration-300 cursor-pointer border backdrop-blur-sm hover:scale-105 active:scale-95 ${
                   themeMode === 'dark'
                     ? 'bg-white/5 border-white/10 text-white hover:bg-white/10'
                     : 'bg-white/80 border-slate-300 text-slate-900 hover:bg-slate-100'
@@ -218,7 +218,7 @@ export const Hero: React.FC<HeroProps> = ({
               <button
                 id="btn-contact-me"
                 onClick={scrollToContact}
-                className={`w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-bold text-xs sm:text-sm transition-all duration-300 cursor-pointer border backdrop-blur-sm ${
+                className={`w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 rounded-xl hover-spin-border font-bold text-xs sm:text-sm transition-all duration-300 cursor-pointer border backdrop-blur-sm ${
                   themeMode === 'dark'
                     ? 'border-white/10 text-slate-300 hover:text-white hover:bg-white/10 bg-white/[0.03]'
                     : 'border-slate-200 text-slate-700 hover:text-slate-900 hover:border-slate-400 bg-slate-50/50'
@@ -237,7 +237,7 @@ export const Hero: React.FC<HeroProps> = ({
               {PERSONAL_INFO.stats.map((stat, idx) => (
                 <div
                   key={idx}
-                  className={`p-4 rounded-2xl border transition-all duration-300 hover:scale-[1.02] shadow-sm flex flex-col justify-between ${
+                  className={`p-4 rounded-2xl hover-spin-border border transition-all duration-300 hover:scale-[1.02] shadow-sm flex flex-col justify-between ${
                     themeMode === 'dark'
                       ? 'bg-white/[0.04] border-white/10 hover:border-white/25 hover:bg-white/[0.07] text-white'
                       : 'bg-white border-slate-200/80 hover:border-slate-300 hover:shadow-md text-slate-900'
@@ -270,7 +270,7 @@ export const Hero: React.FC<HeroProps> = ({
                 transform: `perspective(1000px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
                 transition: 'transform 0.15s ease-out',
               }}
-              className="relative w-full max-w-[340px] sm:max-w-[380px] group"
+              className="relative w-full w-[85%] sm:w-full max-w-[280px] sm:max-w-[340px] md:max-w-[380px] mx-auto group"
             >
               {/* Outer Atmospheric Glow Halo Effect */}
               <div
@@ -315,7 +315,7 @@ export const Hero: React.FC<HeroProps> = ({
                 {/* 1. Python Badge */}
                 <div
                   id="badge-python"
-                  className={`absolute -top-4 -right-4 px-4 py-2 rounded-2xl border backdrop-blur-xl shadow-xl flex items-center gap-2 text-xs font-bold transition-transform hover:scale-105 ${
+                  className={`hidden sm:flex hidden sm:flex absolute -top-4 -right-4 sm:-right-6 md:-right-8 px-3 sm:px-4 py-1.5 sm:py-2 rounded-2xl border backdrop-blur-xl shadow-xl flex items-center gap-2 text-xs font-bold transition-transform hover:scale-105 ${
                     themeMode === 'dark'
                       ? 'bg-white/10 border-white/20 text-white shadow-black/50'
                       : 'bg-white/95 border-yellow-300 text-slate-800 shadow-yellow-100'
@@ -328,7 +328,7 @@ export const Hero: React.FC<HeroProps> = ({
                 {/* 2. C Badge */}
                 <div
                   id="badge-c"
-                  className={`absolute top-24 -left-6 px-4 py-2 rounded-2xl border backdrop-blur-xl shadow-xl flex items-center gap-2 text-xs font-bold transition-transform hover:scale-105 ${
+                  className={`absolute top-[10%] -left-2 sm:-left-6 md:-left-8 px-3 sm:px-4 py-1.5 sm:py-2 rounded-2xl border backdrop-blur-xl shadow-xl flex items-center gap-2 text-xs font-bold transition-transform hover:scale-105 ${
                     themeMode === 'dark'
                       ? 'bg-white/10 border-white/20 text-white shadow-black/50'
                       : 'bg-white/95 border-blue-300 text-slate-800 shadow-blue-100'
@@ -341,7 +341,7 @@ export const Hero: React.FC<HeroProps> = ({
                 {/* 3. AI Prompting Badge */}
                 <div
                   id="badge-ai-prompt"
-                  className={`absolute bottom-14 -right-6 px-4 py-2 rounded-2xl border backdrop-blur-xl shadow-xl flex items-center gap-2 text-xs font-bold transition-transform hover:scale-105 ${
+                  className={`absolute bottom-[15%] -right-2 sm:-right-6 md:-right-8 px-3 sm:px-4 py-1.5 sm:py-2 rounded-2xl border backdrop-blur-xl shadow-xl flex items-center gap-2 text-xs font-bold transition-transform hover:scale-105 ${
                     themeMode === 'dark'
                       ? 'bg-white/10 border-white/20 text-white shadow-black/50'
                       : 'bg-white/95 border-purple-300 text-slate-800 shadow-purple-100'
@@ -354,7 +354,7 @@ export const Hero: React.FC<HeroProps> = ({
                 {/* 4. Web Developer Badge */}
                 <div
                   id="badge-web-dev"
-                  className={`absolute -bottom-4 -left-4 px-4 py-2 rounded-2xl border backdrop-blur-xl shadow-xl flex items-center gap-2 text-xs font-bold transition-transform hover:scale-105 ${
+                  className={`hidden sm:flex absolute -bottom-4 -left-4 sm:-left-6 md:-left-8 px-3 sm:px-4 py-1.5 sm:py-2 rounded-2xl border backdrop-blur-xl shadow-xl flex items-center gap-2 text-xs font-bold transition-transform hover:scale-105 ${
                     themeMode === 'dark'
                       ? 'bg-white/10 border-white/20 text-white shadow-black/50'
                       : 'bg-white/95 border-emerald-300 text-slate-800 shadow-emerald-100'
