@@ -48,7 +48,39 @@ export const ManagePortfolioModal: React.FC<ManagePortfolioModalProps> = ({
   if (!isOpen) return null;
   const themeConfig = getThemeConfig(themeColor);
 
-  const [activeTab, setActiveTab] = useState<'skills' | 'projects'>('skills');
+  const [activeTab, setActiveTab] = useState<'skills' | 'projects' | 'roles'>('skills');
+
+  // --- HERO ROLES STATE ---
+  const [heroRoles, setHeroRoles] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('kundan_portfolio_custom_roles_v1');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return ['Software Developer', 'Prompt Engineer', 'BCA 2nd Year Student', 'Modern Web Creator'];
+  });
+  const [newRoleText, setNewRoleText] = useState('');
+
+  const handleAddHeroRole = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newRoleText.trim()) return;
+    const updated = [...heroRoles, newRoleText.trim()];
+    setHeroRoles(updated);
+    try {
+      localStorage.setItem('kundan_portfolio_custom_roles_v1', JSON.stringify(updated));
+      window.dispatchEvent(new Event('roles-updated'));
+    } catch (e) {}
+    setNewRoleText('');
+  };
+
+  const handleDeleteHeroRole = (index: number) => {
+    if (heroRoles.length <= 1) return;
+    const updated = heroRoles.filter((_, i) => i !== index);
+    setHeroRoles(updated);
+    try {
+      localStorage.setItem('kundan_portfolio_custom_roles_v1', JSON.stringify(updated));
+      window.dispatchEvent(new Event('roles-updated'));
+    } catch (e) {}
+  };
 
   // --- SKILL FORM STATE ---
   const [editingSkillId, setEditingSkillId] = useState<string | null>(null);
@@ -317,7 +349,78 @@ export const ManagePortfolioModal: React.FC<ManagePortfolioModalProps> = ({
             <FolderPlus className="w-4 h-4" />
             <span>Projects ({projects.length})</span>
           </button>
+
+          <button
+            onClick={() => setActiveTab('roles')}
+            className={`px-4 py-2 rounded-xl text-xs font-bold font-mono flex items-center gap-2 transition-all cursor-pointer border ${
+              activeTab === 'roles'
+                ? `${themeConfig.primaryButton} shadow-md`
+                : themeMode === 'dark'
+                ? 'bg-white/5 border-white/10 text-slate-400 hover:text-white'
+                : 'bg-slate-100 border-slate-200 text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Edit3 className="w-4 h-4" />
+            <span>Hero Typing Roles ({heroRoles.length})</span>
+          </button>
         </div>
+
+        {/* Tab 3: Hero Roles Management */}
+        {activeTab === 'roles' && (
+          <div className="p-6 space-y-6">
+            <div className="p-5 rounded-2xl border bg-white/5 border-white/10 space-y-4 shadow-xl">
+              <h4 className="font-bold text-sm flex items-center gap-2">
+                <Edit3 className="w-4 h-4 text-cyan-400" />
+                <span>Add New Hero Typing Role (Hero Section me rotate hone wala title jodein)</span>
+              </h4>
+              <form onSubmit={handleAddHeroRole} className="flex gap-3">
+                <input
+                  type="text"
+                  value={newRoleText}
+                  onChange={(e) => setNewRoleText(e.target.value)}
+                  placeholder="e.g. Full Stack Architect"
+                  className={`flex-1 px-4 py-2.5 rounded-xl text-sm border outline-none ${
+                    themeMode === 'dark'
+                      ? 'bg-white/5 border-white/10 text-white placeholder-slate-500 focus:border-cyan-500'
+                      : 'bg-slate-50 border-slate-300 text-slate-900 placeholder-slate-400 focus:border-cyan-600'
+                  }`}
+                />
+                <button
+                  type="submit"
+                  className={`px-5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer ${themeConfig.primaryButton}`}
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Add Role</span>
+                </button>
+              </form>
+            </div>
+
+            <div className="space-y-3">
+              <h4 className="font-bold text-sm text-slate-300 font-mono">
+                Current Hero Typing Roles ({heroRoles.length})
+              </h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {heroRoles.map((role, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-center justify-between p-4 rounded-xl border bg-white/5 border-white/10"
+                  >
+                    <span className="font-bold text-sm text-white">{role}</span>
+                    {heroRoles.length > 1 && (
+                      <button
+                        onClick={() => handleDeleteHeroRole(idx)}
+                        className="p-1.5 rounded-lg bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 text-red-400 transition-colors cursor-pointer"
+                        title="Delete Role"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Tab 1: Skills Management */}
         {activeTab === 'skills' && (
@@ -439,7 +542,7 @@ export const ManagePortfolioModal: React.FC<ManagePortfolioModalProps> = ({
                   className={`px-5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer ${themeConfig.primaryButton}`}
                 >
                   <Check className="w-4 h-4" />
-                  <span>{editingSkillId ? 'Update Skill' : '+ Add to Skills Section'}</span>
+                  <span>{editingSkillId ? 'Update Skill' : '💾 Save & Add Skill'}</span>
                 </button>
               </div>
             </form>
@@ -659,7 +762,7 @@ export const ManagePortfolioModal: React.FC<ManagePortfolioModalProps> = ({
                   className={`px-5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer ${themeConfig.primaryButton}`}
                 >
                   <Check className="w-4 h-4" />
-                  <span>{editingProjectId ? 'Update Project' : '+ Add to Projects Section'}</span>
+                  <span>{editingProjectId ? 'Update Project' : '💾 Save & Add Project'}</span>
                 </button>
               </div>
             </form>

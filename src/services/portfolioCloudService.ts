@@ -69,26 +69,29 @@ export const subscribeToSkills = (onUpdate: (skills: Skill[]) => void) => {
     return onSnapshot(
       q,
       (snapshot) => {
-        if (!snapshot.empty) {
-          const list: Skill[] = [];
-          snapshot.forEach((docSnap) => {
-            list.push({ id: docSnap.id, ...docSnap.data() } as Skill);
-          });
+        const list: Skill[] = [];
+        snapshot.forEach((docSnap) => {
+          list.push({ id: docSnap.id, ...docSnap.data() } as Skill);
+        });
+        if (list.length > 0) {
           onUpdate(list);
         } else {
-          // If empty, trigger initialize and pass default
-          initializePortfolioData();
-          onUpdate(SKILLS_DATA);
+          const hasSeeded = localStorage.getItem('kundan_portfolio_skills_seeded_v2');
+          if (!hasSeeded) {
+            initializePortfolioData();
+            localStorage.setItem('kundan_portfolio_skills_seeded_v2', 'true');
+            onUpdate(SKILLS_DATA);
+          } else {
+            onUpdate(SKILLS_DATA); // Always keep default robust fallback
+          }
         }
       },
       (error) => {
         console.error('Error subscribing to skills:', error);
-        onUpdate(SKILLS_DATA);
       }
     );
   } catch (err) {
     console.error('Firestore subscribe error:', err);
-    onUpdate(SKILLS_DATA);
     return () => {};
   }
 };
@@ -102,26 +105,29 @@ export const subscribeToProjects = (onUpdate: (projects: Project[]) => void) => 
     return onSnapshot(
       q,
       (snapshot) => {
-        if (!snapshot.empty) {
-          const list: Project[] = [];
-          snapshot.forEach((docSnap) => {
-            list.push({ id: docSnap.id, ...docSnap.data() } as Project);
-          });
+        const list: Project[] = [];
+        snapshot.forEach((docSnap) => {
+          list.push({ id: docSnap.id, ...docSnap.data() } as Project);
+        });
+        if (list.length > 0) {
           onUpdate(list);
         } else {
-          // If empty, trigger initialize and pass default
-          initializePortfolioData();
-          onUpdate(PROJECTS_DATA);
+          const hasSeeded = localStorage.getItem('kundan_portfolio_projects_seeded_v2');
+          if (!hasSeeded) {
+            initializePortfolioData();
+            localStorage.setItem('kundan_portfolio_projects_seeded_v2', 'true');
+            onUpdate(PROJECTS_DATA);
+          } else {
+            onUpdate(PROJECTS_DATA);
+          }
         }
       },
       (error) => {
         console.error('Error subscribing to projects:', error);
-        onUpdate(PROJECTS_DATA);
       }
     );
   } catch (err) {
     console.error('Firestore subscribe error:', err);
-    onUpdate(PROJECTS_DATA);
     return () => {};
   }
 };

@@ -35,21 +35,53 @@ export const Hero: React.FC<HeroProps> = ({
   const cardRef = useRef<HTMLDivElement>(null);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
 
-  // Typing effect roles
-  const roles = [
+  // Typing effect roles with localStorage persistence and customization
+  const DEFAULT_ROLES = [
     'Software Developer',
     'Prompt Engineer',
     'BCA 2nd Year Student',
     'Python & C Programmer',
     'Modern Web Creator',
   ];
+
+  const [roles, setRoles] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('kundan_portfolio_custom_roles_v1');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return DEFAULT_ROLES;
+  });
+
+  useEffect(() => {
+    const handleRolesUpdate = () => {
+      try {
+        const saved = localStorage.getItem('kundan_portfolio_custom_roles_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setRoles(parsed);
+          }
+        }
+      } catch (e) {}
+    };
+
+    window.addEventListener('roles-updated', handleRolesUpdate);
+    window.addEventListener('storage', handleRolesUpdate);
+    return () => {
+      window.removeEventListener('roles-updated', handleRolesUpdate);
+      window.removeEventListener('storage', handleRolesUpdate);
+    };
+  }, []);
+
   const [roleIndex, setRoleIndex] = useState(0);
   const [displayedText, setDisplayedText] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
   const [typingSpeed, setTypingSpeed] = useState(100);
 
+
+
   useEffect(() => {
-    const currentRole = roles[roleIndex];
+    const currentRole = roles[roleIndex % roles.length] || DEFAULT_ROLES[0];
     let timer: NodeJS.Timeout;
 
     if (!isDeleting && displayedText === currentRole) {
@@ -69,7 +101,7 @@ export const Hero: React.FC<HeroProps> = ({
     }
 
     return () => clearTimeout(timer);
-  }, [displayedText, isDeleting, roleIndex, typingSpeed]);
+  }, [displayedText, isDeleting, roleIndex, typingSpeed, roles]);
 
   // 3D Card mouse movement effect
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -138,17 +170,17 @@ export const Hero: React.FC<HeroProps> = ({
               </span>
             </h1>
 
-            {/* Dynamic Role with Typing Effect */}
-            <div className="h-10 sm:h-12 flex items-center mb-6">
-              <span className="text-xl sm:text-2xl font-medium tracking-tight flex items-center">
-                <span className={themeMode === 'dark' ? 'text-cyan-400/90' : 'text-cyan-700'}>
-                  Software Developer &{' '}
+            {/* Dynamic Role with Typing Effect & Mobile Responsive */}
+            <div className="min-h-[2.5rem] flex flex-wrap items-center gap-x-2 gap-y-2 mb-6 w-full">
+              <div className="text-sm sm:text-lg md:text-xl lg:text-2xl font-medium tracking-tight flex items-center flex-wrap">
+                <span className={`mr-2 ${themeMode === 'dark' ? 'text-cyan-400/90' : 'text-cyan-700'}`}>
+                  Software Developer &amp;
                 </span>
-                <span className={`ml-2 font-mono font-bold ${themeConfig.heroHighlight}`}>
+                <span className={`font-mono font-bold ${themeConfig.heroHighlight}`}>
                   {displayedText}
                 </span>
-                <span className="inline-block w-0.5 h-6 ml-1 bg-cyan-400 animate-pulse"></span>
-              </span>
+                <span className="inline-block w-0.5 h-4 sm:h-5 md:h-6 ml-1 bg-cyan-400 animate-pulse"></span>
+              </div>
             </div>
 
             {/* Description */}
@@ -359,6 +391,8 @@ export const Hero: React.FC<HeroProps> = ({
 
         </div>
       </div>
+
+
     </section>
   );
 };
