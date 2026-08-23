@@ -66,12 +66,46 @@ export default function App() {
   const [projects, setProjects] = useState<Project[]>(() => {
     try {
       const saved = localStorage.getItem(PROJECTS_STORAGE_KEY);
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        // If customPhoto exists, ensure portfolio project uses it initially
+        const photo = localStorage.getItem('kundan_portfolio_custom_photo_v1');
+        if (photo) {
+          return parsed.map((p: Project) =>
+            p.id === 'portfolio-website' || p.title.toLowerCase().includes('kundan kumar portfolio')
+              ? { ...p, image: photo }
+              : p
+          );
+        }
+        return parsed;
+      }
     } catch (e) {
       console.warn('Failed to load saved projects', e);
     }
-    return PROJECTS_DATA;
+    const initial = PROJECTS_DATA;
+    const photo = localStorage.getItem('kundan_portfolio_custom_photo_v1');
+    if (photo) {
+      return initial.map((p) =>
+        p.id === 'portfolio-website' || p.title.toLowerCase().includes('kundan kumar portfolio')
+          ? { ...p, image: photo }
+          : p
+      );
+    }
+    return initial;
   });
+
+  // Sync customPhoto with Kundan Kumar Portfolio project image
+  useEffect(() => {
+    if (customPhoto) {
+      setProjects((prev) =>
+        prev.map((p) =>
+          p.id === 'portfolio-website' || p.title.toLowerCase().includes('kundan kumar portfolio')
+            ? { ...p, image: customPhoto }
+            : p
+        )
+      );
+    }
+  }, [customPhoto]);
 
   // Real-time Cloud Database (Firebase Firestore) Listeners
   useEffect(() => {

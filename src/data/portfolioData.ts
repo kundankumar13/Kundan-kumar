@@ -1,4 +1,7 @@
 import { Skill, Project, Service, TimelineItem } from '../types';
+import aiThumb from '../assets/images/ai_dashboard_thumb_1787405038435.jpg';
+import ecommThumb from '../assets/images/ecommerce_thumb_1787405057412.jpg';
+import kundanThumb from '../assets/images/kundan_profile_1787405021665.jpg';
 
 export const PERSONAL_INFO = {
   name: 'Kundan Kumar',
@@ -77,7 +80,7 @@ export const PROJECTS_DATA: Project[] = [
     subtitle: 'Intelligent Workflow & Prompt Productivity Suite',
     description:
       'A futuristic AI-powered dashboard concept engineered for multi-agent automation, prompt batch testing, live token metrics, and automated workflow orchestrations.',
-    image: '/src/assets/images/ai_dashboard_thumb_1787405038435.jpg',
+    image: aiThumb,
     tags: ['Python', 'AI Integration', 'Prompt Engineering', 'JavaScript', 'Tailwind CSS'],
     featured: true,
     demoType: 'dashboard',
@@ -99,7 +102,7 @@ export const PROJECTS_DATA: Project[] = [
     subtitle: 'Cyber & Tech Luxury Storefront with Cart System',
     description:
       'A high-performance responsive shopping web application featuring dynamic product catalog filtering, interactive cart state management, animated checkout simulation, and smooth transitions.',
-    image: '/src/assets/images/ecommerce_thumb_1787405057412.jpg',
+    image: ecommThumb,
     tags: ['JavaScript', 'HTML5', 'CSS3', 'Responsive Design', 'State Management'],
     featured: true,
     demoType: 'ecommerce',
@@ -121,7 +124,7 @@ export const PROJECTS_DATA: Project[] = [
     subtitle: 'Ultra-Modern Developer Showcase & Canvas Engine',
     description:
       'This personal portfolio engineered with 60fps interactive HTML Canvas particles, glassmorphism design system, multi-palette theme presets, 3D tilt cards, and downloadable resume builder.',
-    image: '/src/assets/images/kundan_profile_1787405021665.jpg',
+    image: kundanThumb,
     tags: ['HTML5', 'CSS3', 'JavaScript', 'Canvas 2D', 'Responsive UI'],
     featured: false,
     demoType: 'portfolio',
